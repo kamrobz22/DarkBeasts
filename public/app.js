@@ -241,10 +241,25 @@ loadSavedAccount();
 
 document.querySelectorAll("[data-withdraw]").forEach(button => {
   button.addEventListener("click", () => {
-    showModal(
-      "☠ THE TREASURY'S CURSE",
-      `THE TREASURY WILL NOT OPEN FOR SMALL CLAIMS. THE MINIMUM WITHDRAWAL IS $10.\n\nThe withdrawal request gate is still being prepared. No request has been submitted and no payment is promised by this screen.`
-    );
+    showModal("☠ THE TREASURY'S CURSE", "ENTER THE AMOUNT YOU WISH TO CLAIM.");
+    const modalBox = modal.querySelector(".modal");
+    modalBox.querySelector("#withdraw-controls")?.remove();
+    const controls = document.createElement("div");
+    controls.id = "withdraw-controls";
+    controls.innerHTML = '<label for="withdraw-amount">AMOUNT · USD</label><input id="withdraw-amount" type="number" min="0.01" step="0.01" placeholder="Enter amount"><p id="withdraw-error" role="alert"></p><button class="primary-btn" id="withdraw-check" type="button"><span>UNSEAL THE TREASURY</span><b>☠</b></button>';
+    modalBox.querySelector("#modal-ok").before(controls);
+    modalBox.querySelector("#modal-ok").hidden = true;
+    controls.querySelector("#withdraw-check").addEventListener("click", () => {
+      const amount = Number(controls.querySelector("#withdraw-amount").value);
+      const error = controls.querySelector("#withdraw-error");
+      if (!Number.isFinite(amount) || amount <= 0) {
+        error.textContent = "THE OFFERING IS INVALID. ENTER A VALID AMOUNT.";
+      } else if (amount < 10) {
+        error.textContent = "☠ THE TREASURY REJECTS YOU. MINIMUM WITHDRAWAL: $10.";
+      } else {
+        error.textContent = "THE TREASURY GATE IS STILL UNDER CONSTRUCTION. YOUR REQUEST WAS NOT SUBMITTED.";
+      }
+    });
   });
 });
 
