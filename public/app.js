@@ -201,9 +201,9 @@ document.querySelectorAll("[data-action]").forEach(button => {
   button.addEventListener("click", () => {
     const action = button.dataset.action;
     const messages = {
-      collection: ["MY COLLECTION", savedAccount ? (savedAccount.beasts.length ? savedAccount.beasts.map(beast => beast.beast_code + " — LEVEL " + beast.level).join("\\n") : "Your collection is connected and saved. No creatures have been added to your account yet.") : "Open DARK BEASTS from the Telegram bot to securely load your saved collection."],
+      collection: ["MY COLLECTION", savedAccount ? (savedAccount.beasts.length ? savedAccount.beasts.map(beast => beast.beast_code + " — LEVEL " + beast.level).join("\n") : "Your collection is connected and saved. No creatures have been added to your account yet.") : "Open DARK BEASTS from the Telegram bot to securely load your saved collection."],
       help: ["HOW TO PLAY", "1. Explore the six creatures. 2. Drag a creature left or right to rotate its 3D model. 3. Tap INSPECT CREATURE to read its story and trigger its action animation when available."],
-      account: ["MY ACCOUNT", savedAccount ? ("TELEGRAM ID: " + savedAccount.player.telegram_id + "\\nBALANCE: $" + Number(savedAccount.player.balance).toFixed(2) + "\\nLEGACY LEVEL: " + (savedAccount.progress?.legacy_level || 1) + "\\n\\nYour player profile is connected to secure cloud storage. Payments remain disabled.") : "Open DARK BEASTS from the Telegram bot to connect your verified Telegram account. This preview does not accept deposits or withdrawals."]
+      account: ["MY ACCOUNT", savedAccount ? ("TELEGRAM ID: " + savedAccount.player.telegram_id + "\nBALANCE: $" + Number(savedAccount.player.balance).toFixed(2) + "\nLEGACY LEVEL: " + (savedAccount.progress?.legacy_level || 1) + "\n\nYour player profile is connected to secure cloud storage. Payments remain disabled.") : "Open DARK BEASTS from the Telegram bot to connect your verified Telegram account. This preview does not accept deposits or withdrawals."]
     };
     const [heading, message] = messages[action] || ["DARK BEASTS", "Explore the creatures and inspect their 3D models."];
     showModal(heading, message);
