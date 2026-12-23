@@ -244,3 +244,32 @@ fetch("/api/config").then(r => r.json()).then(config => {
     }
   });
 });
+
+
+// Referral link: reward is credited once when a new user opens the bot from the invite link.
+document.querySelectorAll("[data-referral]").forEach(button => {
+  button.addEventListener("click", async () => {
+    if (!tg?.initData) {
+      showModal("TELEGRAM REQUIRED", "Open DARK BEASTS from Telegram to create your personal invitation link.");
+      return;
+    }
+    button.disabled = true;
+    const oldText = button.textContent;
+    button.textContent = "CREATING LINK…";
+    try {
+      const response = await fetch("/api/referral", {
+        headers: { "X-Telegram-Init-Data": tg.initData },
+        cache: "no-store"
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.link) throw new Error(data.error || "Referral link unavailable");
+      await navigator.clipboard.writeText(data.link);
+      showModal("INVITATION COPIED", "Your personal DARK BEASTS link has been copied. You earn $0.03 when a new person opens the bot through your link. Each Telegram account is counted once.");
+    } catch (error) {
+      showModal("INVITATION LINK", error.message + (error.message.includes("clipboard") ? "\\n\\n" : ""));
+    } finally {
+      button.disabled = false;
+      button.textContent = oldText;
+    }
+  });
+});
