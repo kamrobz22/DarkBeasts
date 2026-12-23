@@ -87,3 +87,9 @@
 .gate-open-mark{display:inline-block;color:#a6d6aa;border:1px solid #67976b;padding:12px 20px;font:800 11px Cinzel,serif;letter-spacing:2px}
 .gate-state[hidden],.gate-secret[hidden]{display:none}
 @media(max-width:700px){.throne-gate{padding:56px 6vw}.throne-monsters{gap:8px}.throne-monster{height:205px}.throne-reward-strip{font-size:8px;gap:8px}.gate-state{padding:22px 16px}.gate-cta{width:100%;font-size:9px}.throne-tease{font-size:10px;line-height:1.6}}
+
+
+/* Hidden treasury entrance */
+.withdraw-gate-btn{border-color:#71313a!important;color:#e9c5c7!important;background:linear-gradient(110deg,#170b0e,#351018)!important;position:relative;overflow:hidden}
+.withdraw-gate-btn:before{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,#c52b3b22 50%,transparent 65%);transform:translateX(-100%);animation:treasury-sweep 3s ease-in-out infinite}
+@keyframes treasury-sweep{60%,100%{transform:translateX(100%)}}
