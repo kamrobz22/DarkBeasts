@@ -243,7 +243,7 @@ document.querySelectorAll("[data-withdraw]").forEach(button => {
   button.addEventListener("click", () => {
     showModal(
       "☠ THE TREASURY'S CURSE",
-      "THE TREASURY WILL NOT OPEN FOR SMALL CLAIMS. THE MINIMUM WITHDRAWAL IS $10.\n\nThe withdrawal request gate is still being prepared. No request has been submitted and no payment is promised by this screen."
+      `THE TREASURY WILL NOT OPEN FOR SMALL CLAIMS. THE MINIMUM WITHDRAWAL IS $10.\n\nThe withdrawal request gate is still being prepared. No request has been submitted and no payment is promised by this screen.`
     );
   });
 });
