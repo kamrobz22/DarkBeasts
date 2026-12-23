@@ -10,6 +10,36 @@ const botToken = process.env.BOT_TOKEN;
 
 app.use(express.json());
 app.use(express.static(path.join(__dirname, "public")));
+const allowedModels = new Set([
+  "bog-monster.glb", "stone-golem.glb", "blind-stalker.glb",
+  "werewolf.glb", "yeti.glb", "deep-lurker.glb"
+]);
+const modelCache = new Map();
+app.get("/models/:file", async (req, res) => {
+  const file = req.params.file;
+  if (!allowedModels.has(file)) return res.sendStatus(404);
+  try {
+    if (!modelCache.has(file)) {
+      modelCache.set(file, fetch("https://vinish-models.pages.dev/monsters/" + file)
+        .then(async response => {
+          if (!response.ok) throw new Error("Upstream model returned HTTP " + response.status);
+          const type = response.headers.get("content-type") || "";
+          if (type.includes("text/html")) throw new Error("Model host returned HTML instead of GLB");
+          return Buffer.from(await response.arrayBuffer());
+        })
+        .catch(error => { modelCache.delete(file); throw error; }));
+    }
+    const bytes = await modelCache.get(file);
+    res.set("Content-Type", "model/gltf-binary");
+    res.set("Cache-Control", "public, max-age=86400");
+    res.set("Content-Length", String(bytes.length));
+    res.send(bytes);
+  } catch (error) {
+    console.error("3D model proxy failed:", file, error.message);
+    res.status(502).json({ error: "3D model unavailable", detail: error.message });
+  }
+});
+
 
 app.get("/healthz", (_req, res) => res.json({ ok: true, app: "DARK BEASTS" }));
 app.get("/api/config", (_req, res) => res.json({
