@@ -230,8 +230,8 @@ async function startTelegramBot() {
         if (!chatId || !text.startsWith("/")) continue;
         const command = text.split(/\s+/)[0].split("@")[0].toLowerCase();
         if (command === "/start") {
-          const payload = text.split(/\\s+/)[1] || "";
-          const match = /^ref_(\\d{1,20})$/.exec(payload);
+          const payload = text.split(/\s+/)[1] || "";
+          const match = /^ref_(\d{1,20})$/.exec(payload);
           if (match && Number(match[1]) !== Number(chatId) && supabaseUrl && supabaseKey) {
             try {
               await supabaseRequest("referrals", "?on_conflict=invitee_telegram_id&select=id", {
