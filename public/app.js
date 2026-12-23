@@ -183,16 +183,33 @@ document.querySelectorAll("[data-beast]").forEach(button => {
 });
 
 let savedAccount = null;
+let accountSyncMessage = "Checking Telegram session…";
 async function loadSavedAccount() {
-  if (!tg?.initData) return;
+  if (!tg) {
+    accountSyncMessage = "Telegram Web App was not detected by this page. Close it and reopen using the ENTER THE FOREST button inside Telegram.";
+    return;
+  }
+  if (!tg.initData) {
+    accountSyncMessage = "Telegram opened the page but did not provide a signed session. Reopen the app from the bot's ENTER THE FOREST button.";
+    return;
+  }
   try {
     const response = await fetch("/api/me", {
-      headers: { "X-Telegram-Init-Data": tg.initData }
+      headers: { "X-Telegram-Init-Data": tg.initData },
+      cache: "no-store"
     });
-    if (!response.ok) throw new Error("Account could not be verified");
+    if (!response.ok) {
+      const detail = await response.json().catch(() => ({}));
+      accountSyncMessage = "Telegram session received, but server verification failed (HTTP " + response.status + "). " + (detail.error || "Please try again.");
+      throw new Error(accountSyncMessage);
+    }
     savedAccount = await response.json();
+    accountSyncMessage = "Your Telegram account is connected.";
   } catch (error) {
     console.warn("DARK BEASTS account sync unavailable:", error.message);
+    if (accountSyncMessage === "Checking Telegram session…") {
+      accountSyncMessage = "Could not reach the account service. Please try again.";
+    }
   }
 }
 loadSavedAccount();
@@ -203,7 +220,7 @@ document.querySelectorAll("[data-action]").forEach(button => {
     const messages = {
       collection: ["MY COLLECTION", savedAccount ? (savedAccount.beasts.length ? savedAccount.beasts.map(beast => beast.beast_code + " — LEVEL " + beast.level).join("\n") : "Your collection is connected and saved. No creatures have been added to your account yet.") : "Open DARK BEASTS from the Telegram bot to securely load your saved collection."],
       help: ["HOW TO PLAY", "1. Explore the six creatures. 2. Drag a creature left or right to rotate its 3D model. 3. Tap INSPECT CREATURE to read its story and trigger its action animation when available."],
-      account: ["MY ACCOUNT", savedAccount ? ("TELEGRAM ID: " + savedAccount.player.telegram_id + "\nBALANCE: $" + Number(savedAccount.player.balance).toFixed(2) + "\nLEGACY LEVEL: " + (savedAccount.progress?.legacy_level || 1) + "\n\nYour player profile is connected to secure cloud storage. Payments remain disabled.") : "Open DARK BEASTS from the Telegram bot to connect your verified Telegram account. This preview does not accept deposits or withdrawals."]
+      account: ["MY ACCOUNT", savedAccount ? ("TELEGRAM ID: " + savedAccount.player.telegram_id + "\nBALANCE: $" + Number(savedAccount.player.balance).toFixed(2) + "\nLEGACY LEVEL: " + (savedAccount.progress?.legacy_level || 1) + "\n\nYour player profile is connected to secure cloud storage. Payments remain disabled.") : accountSyncMessage + " This preview does not accept deposits or withdrawals."]
     };
     const [heading, message] = messages[action] || ["DARK BEASTS", "Explore the creatures and inspect their 3D models."];
     showModal(heading, message);
