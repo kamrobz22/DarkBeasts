@@ -10,6 +10,7 @@ const appUrl = (process.env.APP_URL || "https://darkbeasts.onrender.com").replac
 const botToken = process.env.BOT_TOKEN;
 const supabaseUrl = (process.env.SUPABASE_URL || "").replace(/\/$/, "");
 const supabaseKey = process.env.SUPABASE_SECRET_KEY || "";
+let botUsername = process.env.BOT_USERNAME || "";
 
 app.use(express.json({ limit: "32kb" }));
 app.use(express.static(path.join(__dirname, "public")));
@@ -132,6 +133,11 @@ app.get("/api/me", requirePlayer, async (req, res) => {
     );
     const player = rows[0];
     if (!player) throw new Error("Player record could not be loaded");
+    try {
+      await supabaseRequest("rpc/process_referral", "", { method: "POST", body: { p_invitee_telegram_id: user.id } });
+    } catch (referralError) {
+      console.warn("Referral credit not processed yet:", referralError.message);
+    }
     const progressRows = await supabaseRequest(
       "legacy_progress",
       "?player_id=eq." + encodeURIComponent(player.id) + "&select=legacy_level,achievements,relics,lore_discoveries"
@@ -167,6 +173,21 @@ async function telegram(method, body = {}) {
   return data.result;
 }
 
+app.get("/api/referral", requirePlayer, async (req, res) => {
+  try {
+    if (!botUsername) {
+      const info = await telegram("getMe");
+      botUsername = info.username || "";
+    }
+    if (!botUsername) return res.status(503).json({ error: "Bot username is not available yet" });
+    const link = "https://t.me/" + botUsername + "?start=ref_" + req.telegramUser.id;
+    res.json({ link, reward: 0.03 });
+  } catch (error) {
+    console.error("Referral link failed:", error.message);
+    res.status(503).json({ error: "Could not create referral link" });
+  }
+});
+
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 async function startTelegramBot() {
@@ -177,6 +198,8 @@ async function startTelegramBot() {
   let offset = 0;
   let retryDelay = 3000;
   try {
+    const botInfo = await telegram("getMe");
+    botUsername = botInfo.username || botUsername;
     await telegram("deleteWebhook", { drop_pending_updates: false });
     await telegram("setMyCommands", {
       commands: [
@@ -207,6 +230,19 @@ async function startTelegramBot() {
         if (!chatId || !text.startsWith("/")) continue;
         const command = text.split(/\s+/)[0].split("@")[0].toLowerCase();
         if (command === "/start") {
+          const payload = text.split(/\\s+/)[1] || "";
+          const match = /^ref_(\\d{1,20})$/.exec(payload);
+          if (match && Number(match[1]) !== Number(chatId) && supabaseUrl && supabaseKey) {
+            try {
+              await supabaseRequest("referrals", "?on_conflict=invitee_telegram_id&select=id", {
+                method: "POST",
+                prefer: "resolution=ignore-duplicates,return=representation",
+                body: [{ referrer_telegram_id: match[1], invitee_telegram_id: chatId, reward_amount: 0.03, status: "pending" }]
+              });
+            } catch (referralError) {
+              console.error("Could not save referral:", referralError.message);
+            }
+          }
           await telegram("sendMessage", {
             chat_id: chatId,
             text: "🌑 Welcome to DARK BEASTS — Enter the Forbidden Forest.\n\nThe forest is waiting. Open the world and discover the creatures that lurk within.",
