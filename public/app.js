@@ -180,15 +180,15 @@ document.querySelectorAll("[data-beast]").forEach(button => {
 document.querySelectorAll("[data-action]").forEach(button => {
   button.addEventListener("click", () => {
     const action = button.dataset.action;
-    const message = action === "deposit"
-      ? "Deposits are not available yet. No payment address is active."
-      : action === "withdraw"
-      ? "Withdrawals are not available yet. No funds can be deposited or withdrawn in this preview."
-      : "Your collection and account activity will appear here when account storage is ready.";
-    showModal(action.toUpperCase(), message);
+    const messages = {
+      collection: ["MY COLLECTION", "Your saved creatures will appear here after collection storage is added. For now, explore the six 3D creatures above."],
+      help: ["HOW TO PLAY", "1. Explore the six creatures. 2. Drag a creature left or right to rotate its 3D model. 3. Tap INSPECT CREATURE to read its story and trigger its action animation when available."],
+      account: ["MY ACCOUNT", "Your Telegram account connection and progress will appear here when account features are ready. This preview does not accept deposits or withdrawals."]
+    };
+    const [heading, message] = messages[action] || ["DARK BEASTS", "Explore the creatures and inspect their 3D models."];
+    showModal(heading, message);
   });
 });
-
 fetch("/api/config").then(r => r.json()).then(config => {
   document.documentElement.dataset.app = config.appName;
 }).catch(() => {});
