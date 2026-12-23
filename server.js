@@ -63,8 +63,9 @@ function verifyTelegramInitData(initData) {
     throw new Error("Invalid Telegram session");
   }
   if (Math.abs(Date.now() / 1000 - authDate) > 86400) throw new Error("Telegram session expired");
+  // Bot-token HMAC validation excludes only the hash field.
+  // Keep every other field, including signature when Telegram supplies it.
   params.delete("hash");
-  params.delete("signature");
   const dataCheckString = [...params.entries()]
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([key, value]) => key + "=" + value)
