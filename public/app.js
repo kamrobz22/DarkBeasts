@@ -27,7 +27,7 @@ const creatures = [
   {name:"SHADOW", file:"bog-monster.glb", title:"THE SWAMP FIEND", description:"A moss-covered horror that emerges silently from the black marsh.", animation:"Roar"},
   {name:"TITAN", file:"yeti.glb", title:"THE FROST GIANT", description:"A towering mountain beast with heavy tusks and a brutal roar.", animation:"Roar"}
 ];
-const base = "https://vinish-models.pages.dev/monsters/";
+const base = "/models/";
 const loader = new GLTFLoader();
 const viewers = new Map();
 
@@ -131,7 +131,7 @@ function createViewer(host, creature) {
   }, undefined, error => {
     console.error("DARK BEASTS model load failed:", creature.name, error);
     host.dataset.loading = "no";
-    if (label) label.textContent = "MODEL FAILED — TAP TO RETRY";
+    if (label) label.textContent = "MODEL FAILED — " + (error?.message || "LOAD ERROR").slice(0, 90).toUpperCase();
     host.addEventListener("click", () => {
       if (host.dataset.loaded !== "yes") createViewer(host, creature);
     }, {once:true});
@@ -172,8 +172,13 @@ document.querySelectorAll("[data-beast]").forEach(button => {
   button.addEventListener("click", () => {
     const creature = creatures.find(item => item.name === button.dataset.beast);
     if (!creature) return;
-    viewers.get(creature.name)?.play(creature.animation);
-    showModal(creature.name, creature.title + ". " + creature.description + " Drag the 3D creature to rotate it. Its roar or attack animation will play when available.");
+    const viewer = viewers.get(creature.name);
+    if (viewer) {
+      viewer.play(creature.animation);
+      showModal(creature.name, creature.title + ". " + creature.description + " Drag the 3D creature to rotate it.");
+    } else {
+      showModal("CREATURE NOT READY", creature.name + " has not loaded yet. Wait for the model to appear, then inspect it again.");
+    }
   });
 });
 
