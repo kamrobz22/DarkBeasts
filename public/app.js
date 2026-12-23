@@ -197,3 +197,18 @@ document.querySelectorAll("[data-action]").forEach(button => {
 fetch("/api/config").then(r => r.json()).then(config => {
   document.documentElement.dataset.app = config.appName;
 }).catch(() => {});
+
+// Deposit wallet copy controls
+ document.querySelectorAll("[data-copy]").forEach(button => {
+  button.addEventListener("click", async () => {
+    const address = button.dataset.copy;
+    try {
+      await navigator.clipboard.writeText(address);
+      const previous = button.innerHTML;
+      button.textContent = "ADDRESS COPIED ✓";
+      setTimeout(() => { button.innerHTML = previous; }, 1800);
+    } catch {
+      showModal("COPY UNAVAILABLE", "Please select and copy the wallet address manually: " + address);
+    }
+  });
+});
