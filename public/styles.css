@@ -55,3 +55,35 @@
 .admin-deposit-row button:disabled{opacity:.5}
 .admin-deposits[hidden]{display:none}
 @media(max-width:700px){.deposit-submit,.admin-deposits{padding:20px}#deposit-form{grid-template-columns:1fr}.admin-deposit-row{grid-template-columns:1fr 1fr}.admin-deposit-row p{grid-column:1/-1}.admin-deposit-row button{width:100%}}
+
+
+/* Blood Gate conversion section: dramatic, clear and honest */
+.throne-gate{position:relative;overflow:hidden;padding:78px 7vw;background:radial-gradient(ellipse at 50% 38%,#43141b 0%,#190d11 42%,#070908 82%);border-top:1px solid #a83a42;border-bottom:1px solid #a83a42}
+.throne-gate:before{content:"";position:absolute;inset:-30%;pointer-events:none;background:repeating-linear-gradient(112deg,transparent 0 75px,#f1d7d708 76px 77px);animation:gate-drift 20s linear infinite}
+.throne-gate:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,#d3233420,transparent 62%);animation:gate-heartbeat 3s ease-in-out infinite}
+@keyframes gate-drift{to{transform:translateX(100px)}}
+@keyframes gate-heartbeat{50%{opacity:.3;transform:scale(1.06)}}
+.throne-heading,.throne-monsters,.throne-reward-strip,.gate-state{position:relative;z-index:1}
+.throne-heading{text-align:center;max-width:780px;margin:0 auto 26px}
+.throne-heading h2{font-size:clamp(42px,6vw,70px);color:#f0e6e3;margin:12px 0}
+.throne-heading h2 em{color:#e04b56}
+.throne-heading>p:not(.eyebrow){font-size:10px;letter-spacing:2px;color:#c9aaa9;line-height:1.8}
+.throne-tease{display:inline-block;padding:14px 20px;margin-top:12px;border:1px solid #cf4852;background:#2a0d13;color:#ffd1d2;font:800 12px Cinzel,serif;letter-spacing:2px;box-shadow:0 0 28px #bb1d3b66;animation:tease-pulse 1.8s ease-in-out infinite alternate}
+@keyframes tease-pulse{to{box-shadow:0 0 46px #e52d46aa;text-shadow:0 0 12px #ff7c88}}
+.throne-monsters{max-width:920px;margin:0 auto 18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.throne-monster{height:270px;position:relative;overflow:hidden;border:1px solid #b23b4966;background:radial-gradient(ellipse,#482027,#080909 75%);box-shadow:inset 0 0 55px #000}
+.throne-monster .beast-model{position:absolute;inset:0;background:transparent}
+.throne-monster>span{position:absolute;bottom:13px;left:0;right:0;text-align:center;font:700 10px Cinzel,serif;letter-spacing:2px;color:#f4c7c9;text-shadow:0 2px 10px #000;pointer-events:none}
+.throne-reward-strip{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:13px;margin:18px auto 24px;color:#d7b9b8;font-size:9px;font-weight:800;letter-spacing:1.4px}
+.throne-reward-strip i{font-style:normal;color:#e34d59}
+.gate-state{max-width:920px;margin:0 auto;padding:28px;text-align:center;background:linear-gradient(145deg,#180e11,#0b0b0b);border:1px solid #b33b49;box-shadow:0 15px 50px #0009}
+.gate-state h3{font:700 clamp(21px,3vw,30px) Cinzel,serif;color:#f3dfdf;margin:0 0 12px}
+.gate-state p{max-width:680px;margin:0 auto 18px;color:#c4aaa9;font-size:12px;line-height:1.9}
+.gate-state p strong{color:#fff}
+.gate-peek{display:block;margin:0 auto 14px;padding:13px 18px;background:#211014;border:1px solid #a63b47;color:#f2c9ca;font-size:9px;font-weight:800;letter-spacing:1.4px;cursor:pointer}
+.gate-secret{max-width:680px;margin:0 auto 18px;padding:17px;background:#0b1110;border:1px dashed #8e5558;color:#c7d0c6;font-size:12px;line-height:1.9}
+.gate-cta{display:inline-flex;justify-content:center;align-items:center;padding:17px 24px;background:linear-gradient(110deg,#761b29,#c32f40);border:1px solid #ed6670;color:white;text-decoration:none;font-size:10px;font-weight:900;letter-spacing:1.5px;box-shadow:0 8px 32px #a71c3766;animation:cta-throb 2s ease-in-out infinite}
+@keyframes cta-throb{50%{box-shadow:0 8px 42px #e3264b99;transform:translateY(-2px)}}
+.gate-open-mark{display:inline-block;color:#a6d6aa;border:1px solid #67976b;padding:12px 20px;font:800 11px Cinzel,serif;letter-spacing:2px}
+.gate-state[hidden],.gate-secret[hidden]{display:none}
+@media(max-width:700px){.throne-gate{padding:56px 6vw}.throne-monsters{gap:8px}.throne-monster{height:205px}.throne-reward-strip{font-size:8px;gap:8px}.gate-state{padding:22px 16px}.gate-cta{width:100%;font-size:9px}.throne-tease{font-size:10px;line-height:1.6}}
