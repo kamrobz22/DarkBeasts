@@ -93,3 +93,11 @@
 .withdraw-gate-btn{border-color:#71313a!important;color:#e9c5c7!important;background:linear-gradient(110deg,#170b0e,#351018)!important;position:relative;overflow:hidden}
 .withdraw-gate-btn:before{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,#c52b3b22 50%,transparent 65%);transform:translateX(-100%);animation:treasury-sweep 3s ease-in-out infinite}
 @keyframes treasury-sweep{60%,100%{transform:translateX(100%)}}
+
+
+#withdraw-controls{display:grid;gap:10px;margin:18px 0}
+#withdraw-controls label{font-size:10px;letter-spacing:2px;color:#d9b9bb;font-weight:800}
+#withdraw-amount{width:100%;box-sizing:border-box;padding:15px;background:#090b0a;border:1px solid #8c3944;color:#fff;font:600 16px Inter,sans-serif;outline:none}
+#withdraw-amount:focus{border-color:#ed5968;box-shadow:0 0 18px #b5233d55}
+#withdraw-error{min-height:18px;margin:0;color:#ff6876;font:800 11px Cinzel,serif;letter-spacing:.7px;line-height:1.6}
+#withdraw-controls .primary-btn{width:100%;justify-content:center}
