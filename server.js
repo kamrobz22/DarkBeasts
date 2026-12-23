@@ -239,6 +239,10 @@ async function startTelegramBot() {
                 prefer: "resolution=ignore-duplicates,return=representation",
                 body: [{ referrer_telegram_id: match[1], invitee_telegram_id: chatId, reward_amount: 0.03, status: "pending" }]
               });
+              await supabaseRequest("rpc/process_referral", "", {
+                method: "POST",
+                body: { p_invitee_telegram_id: chatId }
+              });
             } catch (referralError) {
               console.error("Could not save referral:", referralError.message);
             }
