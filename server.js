@@ -209,7 +209,7 @@ async function startTelegramBot() {
           await telegram("sendMessage", {
             chat_id: chatId,
             text: "🌑 Welcome to DARK BEASTS — Enter the Forbidden Forest.\n\nThe forest is waiting. Open the world and discover the creatures that lurk within.",
-            reply_markup: { inline_keyboard: [[{ text: "🌲 ENTER THE FOREST", url: appUrl }]] }
+            reply_markup: { inline_keyboard: [[{ text: "🌲 ENTER THE FOREST", web_app: { url: appUrl } }]] }
           });
         } else if (command === "/help") {
           await telegram("sendMessage", {
