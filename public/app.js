@@ -20,113 +20,175 @@ document.getElementById("modal-ok").addEventListener("click", close);
 modal.addEventListener("click", event => { if (event.target === modal) close(); });
 
 const creatures = [
-  {name:"FANG", file:"werewolf.glb"},
-  {name:"RAZOR", file:"blind-stalker.glb"},
-  {name:"GORAK", file:"stone-golem.glb"},
-  {name:"VENOM", file:"deep-lurker.glb"},
-  {name:"SHADOW", file:"bog-monster.glb"},
-  {name:"TITAN", file:"yeti.glb"}
+  {name:"FANG", file:"werewolf.glb", title:"THE MOON HUNTER", description:"A savage werewolf with amber eyes, long claws and a relentless hunting instinct.", animation:"Roar"},
+  {name:"RAZOR", file:"blind-stalker.glb", title:"THE CAVE STALKER", description:"A blind predator that hunts by sound, with a jaw full of needle-sharp teeth.", animation:"Attack"},
+  {name:"GORAK", file:"stone-golem.glb", title:"THE IRON COLOSSUS", description:"An ancient stone giant held together by a glowing core.", animation:"Roar"},
+  {name:"VENOM", file:"deep-lurker.glb", title:"THE ABYSSAL HORROR", description:"A deep-sea creature with glass teeth, fins and a glowing lure.", animation:"Attack"},
+  {name:"SHADOW", file:"bog-monster.glb", title:"THE SWAMP FIEND", description:"A moss-covered horror that emerges silently from the black marsh.", animation:"Roar"},
+  {name:"TITAN", file:"yeti.glb", title:"THE FROST GIANT", description:"A towering mountain beast with heavy tusks and a brutal roar.", animation:"Roar"}
 ];
 const base = "https://vinish-models.pages.dev/monsters/";
 const loader = new GLTFLoader();
-const activeViewers = new Set();
+const viewers = new Map();
 
 function createViewer(host, creature) {
-  if (host.dataset.loaded === "yes") return;
-  host.dataset.loaded = "yes";
+  if (host.dataset.loaded === "yes" || host.dataset.loading === "yes") return;
+  host.dataset.loading = "yes";
   const label = host.querySelector(".model-loading");
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x0b120d);
-  scene.fog = new THREE.Fog(0x0b120d, 7, 16);
+  scene.background = new THREE.Color(0x080d09);
+  scene.fog = new THREE.Fog(0x080d09, 9, 22);
 
-  const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 60);
-  camera.position.set(0, 1.35, 5.7);
+  const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 80);
+  camera.position.set(0, 1.25, 5.8);
+  camera.lookAt(0, 1.15, 0);
   const renderer = new THREE.WebGLRenderer({antialias:true, alpha:false, powerPreference:"low-power"});
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.15;
+  renderer.toneMappingExposure = 1.25;
   host.appendChild(renderer.domElement);
 
-  scene.add(new THREE.HemisphereLight(0xb8d4bd, 0x11170f, 2.0));
-  const key = new THREE.DirectionalLight(0xd9e8d4, 3.2);
-  key.position.set(3,5,4); scene.add(key);
-  const rim = new THREE.PointLight(0x8f202b, 22, 9);
-  rim.position.set(-3,2,1); scene.add(rim);
-  const green = new THREE.PointLight(0x4d8b55, 15, 8);
-  green.position.set(2,1,-3); scene.add(green);
-  const ground = new THREE.Mesh(new THREE.CircleGeometry(2.2,48),new THREE.MeshStandardMaterial({color:0x101a12,roughness:.95}));
-  ground.rotation.x=-Math.PI/2; ground.position.y=-.02; scene.add(ground);
+  scene.add(new THREE.HemisphereLight(0xd9e8dc, 0x171b15, 2.2));
+  const key = new THREE.DirectionalLight(0xf0f3e9, 3.4);
+  key.position.set(3, 6, 5); scene.add(key);
+  const rim = new THREE.PointLight(0xb52b36, 26, 11);
+  rim.position.set(-3, 2.5, -1); scene.add(rim);
+  const green = new THREE.PointLight(0x579b62, 18, 10);
+  green.position.set(3, 1.5, -3); scene.add(green);
+  const ground = new THREE.Mesh(
+    new THREE.CircleGeometry(2.4, 64),
+    new THREE.MeshStandardMaterial({color:0x101811, roughness:.96})
+  );
+  ground.rotation.x = -Math.PI/2;
+  ground.position.y = -.025;
+  scene.add(ground);
 
-  let mixer=null, model=null, last=0;
-  loader.load(base+creature.file, gltf=>{
-    model=gltf.scene;
-    const box=new THREE.Box3().setFromObject(model);
-    const size=box.getSize(new THREE.Vector3());
-    const center=box.getCenter(new THREE.Vector3());
-    const scale=2.55/Math.max(size.y,0.01);
+  let mixer = null, model = null, idleAction = null, actionNow = null, last = 0;
+  let targetRotation = 0, dragging = false, pointerX = 0;
+
+  const resize = () => {
+    const w = Math.max(host.clientWidth, 1), h = Math.max(host.clientHeight, 1);
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  };
+  const resizeObserver = new ResizeObserver(resize);
+  resizeObserver.observe(host);
+  resize();
+
+  host.addEventListener("pointerdown", event => {
+    dragging = true; pointerX = event.clientX;
+    host.setPointerCapture?.(event.pointerId);
+  });
+  host.addEventListener("pointermove", event => {
+    if (!dragging || !model) return;
+    targetRotation += (event.clientX - pointerX) * .012;
+    pointerX = event.clientX;
+  });
+  const stopDrag = () => { dragging = false; };
+  host.addEventListener("pointerup", stopDrag);
+  host.addEventListener("pointercancel", stopDrag);
+
+  loader.load(base + creature.file, gltf => {
+    model = gltf.scene;
+    model.updateMatrixWorld(true);
+    const bounds = new THREE.Box3().setFromObject(model);
+    const size = bounds.getSize(new THREE.Vector3());
+    const center = bounds.getCenter(new THREE.Vector3());
+    const scale = 2.7 / Math.max(size.y, 0.01);
     model.scale.setScalar(scale);
-    model.position.set(-center.x*scale,-box.min.y*scale,-center.z*scale);
+    model.position.set(-center.x * scale, -bounds.min.y * scale, -center.z * scale);
     scene.add(model);
-    if(gltf.animations?.length){
-      mixer=new THREE.AnimationMixer(model);
-      const idle=THREE.AnimationClip.findByName(gltf.animations,"Idle") || gltf.animations[0];
-      mixer.clipAction(idle).play();
+
+    if (gltf.animations?.length) {
+      mixer = new THREE.AnimationMixer(model);
+      const idle = THREE.AnimationClip.findByName(gltf.animations, "Idle") || gltf.animations[0];
+      idleAction = mixer.clipAction(idle);
+      idleAction.play();
+      actionNow = idleAction;
     }
-    if(label) label.remove();
-    resize();
-  },undefined,()=>{
-    if(label) label.textContent="CREATURE COULD NOT LOAD";
-    host.classList.add("load-failed");
+    if (label) label.remove();
+    host.dataset.loaded = "yes";
+    host.dataset.loading = "no";
+    viewers.set(creature.name, {mixer, model, animations:gltf.animations || [], idleAction, play:(name)=>{
+      if (!mixer) return;
+      const clip = THREE.AnimationClip.findByName(gltf.animations, name);
+      if (!clip) return;
+      const next = mixer.clipAction(clip).reset();
+      next.setLoop(THREE.LoopOnce, 1);
+      next.clampWhenFinished = true;
+      actionNow?.crossFadeTo(next, .2, false);
+      next.play();
+      actionNow = next;
+      mixer.addEventListener("finished", () => {
+        if (actionNow !== idleAction) {
+          idleAction?.reset().play();
+          actionNow = idleAction;
+        }
+      }, {once:true});
+    }});
+  }, undefined, error => {
+    console.error("DARK BEASTS model load failed:", creature.name, error);
+    host.dataset.loading = "no";
+    if (label) label.textContent = "MODEL FAILED — TAP TO RETRY";
+    host.addEventListener("click", () => {
+      if (host.dataset.loaded !== "yes") createViewer(host, creature);
+    }, {once:true});
   });
 
-  function resize(){
-    const w=Math.max(host.clientWidth,1),h=Math.max(host.clientHeight,1);
-    renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix();
-  }
-  const observer=new ResizeObserver(resize); observer.observe(host);
-  const tick=(time)=>{
-    if(!host.isConnected){renderer.dispose();observer.disconnect();activeViewers.delete(tick);return;}
-    const dt=Math.min((time-last)/1000||0,0.05);last=time;
-    if(mixer)mixer.update(dt);
-    if(model)model.rotation.y=Math.sin(time*.00028)*.16;
-    renderer.render(scene,camera);
+  const tick = time => {
+    if (!host.isConnected) {
+      renderer.dispose();
+      resizeObserver.disconnect();
+      return;
+    }
+    const dt = Math.min((time - last) / 1000 || 0, .05);
+    last = time;
+    mixer?.update(dt);
+    if (model) {
+      if (!dragging) targetRotation += .00018 * dt * 1000;
+      model.rotation.y += (targetRotation - model.rotation.y) * .08;
+    }
+    renderer.render(scene, camera);
     requestAnimationFrame(tick);
   };
-  activeViewers.add(tick);
   requestAnimationFrame(tick);
 }
 
-const observer=new IntersectionObserver(entries=>{
-  entries.forEach(entry=>{
-    if(entry.isIntersecting){
-      const host=entry.target;
-      const card=host.closest("[data-beast]");
-      const creature=creatures.find(x=>x.name===card?.dataset.beast);
-      if(creature) createViewer(host,creature);
-      observer.unobserve(host);
+document.querySelectorAll(".beast-model").forEach((host, index) => {
+  const creature = creatures[index];
+  if (!creature) return;
+  const observer = new IntersectionObserver(entries => {
+    if (entries.some(entry => entry.isIntersecting)) {
+      createViewer(host, creature);
+      observer.disconnect();
     }
-  });
-},{rootMargin:"180px"});
-document.querySelectorAll(".beast-model").forEach(host=>observer.observe(host));
+  }, {rootMargin:"220px"});
+  observer.observe(host);
+});
 
-document.querySelectorAll("[data-beast]").forEach(button=>{
-  button.addEventListener("click",()=>{
-    const name=button.dataset.beast;
-    showModal(name,"The creature is alive in the 3D viewer. Drag its model to inspect it from every angle. Full creature actions will be added after the account and game systems are ready.");
+document.querySelectorAll("[data-beast]").forEach(button => {
+  button.addEventListener("click", () => {
+    const creature = creatures.find(item => item.name === button.dataset.beast);
+    if (!creature) return;
+    viewers.get(creature.name)?.play(creature.animation);
+    showModal(creature.name, creature.title + ". " + creature.description + " Drag the 3D creature to rotate it. Its roar or attack animation will play when available.");
   });
 });
-document.querySelectorAll("[data-action]").forEach(button=>{
-  button.addEventListener("click",()=>{
-    const action=button.dataset.action;
-    const message=action==="deposit"
-      ?"Deposits are not enabled in this preview. Payment addresses and confirmation logic will only be activated after secure payment verification is configured."
-      :action==="withdraw"
-      ?"Withdrawals are not enabled in this preview. The final flow will show eligibility, fees, network and transaction status before confirmation."
-      :"Your Telegram-linked wallet and transaction history will appear here once account storage is configured.";
-    showModal(action.toUpperCase(),message);
+
+document.querySelectorAll("[data-action]").forEach(button => {
+  button.addEventListener("click", () => {
+    const action = button.dataset.action;
+    const message = action === "deposit"
+      ? "Deposits are not available yet. No payment address is active."
+      : action === "withdraw"
+      ? "Withdrawals are not available yet. No funds can be deposited or withdrawn in this preview."
+      : "Your collection and account activity will appear here when account storage is ready.";
+    showModal(action.toUpperCase(), message);
   });
 });
-fetch("/api/config").then(r=>r.json()).then(config=>{
-  document.documentElement.dataset.app=config.appName;
-}).catch(()=>{});
+
+fetch("/api/config").then(r => r.json()).then(config => {
+  document.documentElement.dataset.app = config.appName;
+}).catch(() => {});
