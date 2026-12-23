@@ -29,3 +29,29 @@
 
 /* Dark Beasts deposit gate */
 .deposit-section{padding:78px 7vw 88px;background:radial-gradient(ellipse at 50% 0%,#253629 0%,#0b100c 55%,#080b09 100%);border-top:1px solid #a9c2a522;border-bottom:1px solid #a9c2a522}.deposit-heading{max-width:680px;margin:0 auto 34px;text-align:center}.deposit-heading h2{font-size:clamp(36px,5vw,58px);margin:14px 0}.deposit-intro{font-size:13px;line-height:1.8;color:#a2aca4}.deposit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;max-width:1000px;margin:0 auto}.deposit-card{padding:28px;background:linear-gradient(145deg,#17231a,#0a100c);border:1px solid #9db89a44;box-shadow:0 18px 50px #0008;min-width:0}.deposit-card-top{display:flex;align-items:center;justify-content:space-between}.network-icon{display:grid;place-items:center;width:48px;height:38px;background:#263d32;border:1px solid #7ca58a;color:#d8e9d9;font:800 12px Inter,sans-serif;letter-spacing:1px}.network-icon.bsc{background:#342b20;border-color:#a58a5a;color:#e6d6b2}.network-label{font-size:9px;letter-spacing:1.5px;color:#9aa99b;font-weight:800}.deposit-card h3{font:700 25px Cinzel,serif;margin:24px 0 7px}.deposit-asset{font-size:12px;color:#9ca89e;line-height:1.7;min-height:38px}.wallet-address{display:block;padding:14px;margin:20px 0;background:#060a07;border:1px solid #a8c3a733;color:#dce8d9;font:11px/1.7 monospace;overflow-wrap:anywhere;user-select:all}.copy-wallet{width:100%;padding:15px 16px;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(100deg,#63232a,#a32e37);border:1px solid #c45b61;color:#fff;font-size:10px;font-weight:800;letter-spacing:1.2px;cursor:pointer}.copy-wallet:hover{filter:brightness(1.15)}.deposit-warning{max-width:1000px;margin:22px auto 0;padding:16px 18px;background:#261316;border:1px solid #87333a66;color:#d6a7a7;font-size:11px;line-height:1.8}.deposit-warning strong{color:#f0c3c3;letter-spacing:1px}@media(max-width:700px){.deposit-section{padding:58px 6vw}.deposit-grid{grid-template-columns:1fr;gap:12px}.deposit-card{padding:22px}.wallet-address{font-size:10px}}
+
+/* Persistent deposit and throne administration */
+.deposit-submit,.admin-deposits{max-width:1000px;margin:24px auto 0;padding:28px;background:linear-gradient(145deg,#151f18,#080d0a);border:1px solid #a9c2a544;box-shadow:0 18px 55px #0008}
+.deposit-submit h3,.admin-deposits h3{font:700 25px Cinzel,serif;margin:10px 0}
+.deposit-submit>p:not(.eyebrow){font-size:12px;line-height:1.8;color:#9ca89e}
+#deposit-form{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin-top:20px}
+#deposit-form label{font-size:9px;letter-spacing:1.5px;color:#a8c3a7;font-weight:800;align-self:end}
+#deposit-form input,#deposit-form select{width:100%;min-width:0;padding:14px;background:#060a07;border:1px solid #a8c3a744;color:#e8eee7;font:12px Inter,sans-serif;outline:none}
+#deposit-form label:nth-of-type(3),#deposit-form input:nth-of-type(2),#deposit-form button{grid-column:1/-1}
+#deposit-form button{margin-top:8px}
+.deposit-status{color:#d5b1a9;font-size:11px;line-height:1.7}
+#deposit-history{margin-top:20px}
+#deposit-history h4{font:700 12px Cinzel,serif;letter-spacing:1.5px}
+.deposit-history-row{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);font-size:11px;color:#aab5aa}
+.deposit-history-row strong{font-size:9px;letter-spacing:1px;color:#d5bd8b}
+.deposit-history-row strong[data-status="approved"]{color:#91c99b}
+.deposit-history-row strong[data-status="rejected"]{color:#d17b80}
+.gate-unlocked{padding:13px;background:#172a1c;border:1px solid #76a77a66;color:#a9d2ad;font-size:11px;letter-spacing:1px}
+.admin-deposits{border-color:#9e343c88}
+.admin-deposit-row{padding:14px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center}
+.admin-deposit-row p{font-size:11px;line-height:1.7;overflow-wrap:anywhere;color:#c6d0c5;margin:0}
+.admin-deposit-row button{padding:11px 12px;background:#17251b;border:1px solid #8eaa8a66;color:#e8eee7;font-size:9px;font-weight:800;cursor:pointer}
+.admin-deposit-row button:last-child{background:#281417;border-color:#a33b43}
+.admin-deposit-row button:disabled{opacity:.5}
+.admin-deposits[hidden]{display:none}
+@media(max-width:700px){.deposit-submit,.admin-deposits{padding:20px}#deposit-form{grid-template-columns:1fr}.admin-deposit-row{grid-template-columns:1fr 1fr}.admin-deposit-row p{grid-column:1/-1}.admin-deposit-row button{width:100%}}
