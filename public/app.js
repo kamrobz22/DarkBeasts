@@ -205,6 +205,8 @@ async function loadSavedAccount() {
     }
     savedAccount = await response.json();
     accountSyncMessage = "Your Telegram account is connected.";
+    renderDepositDashboard();
+
   } catch (error) {
     console.warn("DARK BEASTS account sync unavailable:", error.message);
     if (accountSyncMessage === "Checking Telegram session…") {
@@ -220,7 +222,7 @@ document.querySelectorAll("[data-action]").forEach(button => {
     const messages = {
       collection: ["MY COLLECTION", savedAccount ? (savedAccount.beasts.length ? savedAccount.beasts.map(beast => beast.beast_code + " — LEVEL " + beast.level).join("\n") : "Your collection is connected and saved. No creatures have been added to your account yet.") : "Open DARK BEASTS from the Telegram bot to securely load your saved collection."],
       help: ["HOW TO PLAY", "1. Explore the six creatures. 2. Drag a creature left or right to rotate its 3D model. 3. Tap INSPECT CREATURE to read its story and trigger its action animation when available."],
-      account: ["MY ACCOUNT", savedAccount ? ("TELEGRAM ID: " + savedAccount.player.telegram_id + "\nBALANCE: $" + Number(savedAccount.player.balance).toFixed(2) + "\nLEGACY LEVEL: " + (savedAccount.progress?.legacy_level || 1) + "\n\nYour player profile is connected to secure cloud storage. Payments remain disabled.") : accountSyncMessage + " This preview does not accept deposits or withdrawals."]
+      account: ["MY ACCOUNT", savedAccount ? ("TELEGRAM ID: " + savedAccount.player.telegram_id + "\nBALANCE: $" + Number(savedAccount.player.balance).toFixed(2) + "\nLEGACY LEVEL: " + (savedAccount.progress?.legacy_level || 1) + "\nBLOOD GATE: " + (savedAccount.gateUnlocked ? "UNLOCKED" : "SEALED") + "\n\nYour player profile and deposit history are saved in the cloud.") : accountSyncMessage + " Open the app through Telegram to load your account."]
     };
     const [heading, message] = messages[action] || ["DARK BEASTS", "Explore the creatures and inspect their 3D models."];
     showModal(heading, message);
@@ -273,3 +275,123 @@ document.querySelectorAll("[data-referral]").forEach(button => {
     }
   });
 });
+
+function telegramHeaders() {
+  return { "Content-Type": "application/json", "X-Telegram-Init-Data": tg?.initData || "" };
+}
+
+function renderDepositDashboard() {
+  const history = document.getElementById("deposit-history");
+  if (history && savedAccount) {
+    history.replaceChildren();
+    const heading = document.createElement("h4");
+    heading.textContent = "YOUR DEPOSIT HISTORY";
+    history.appendChild(heading);
+    if (!savedAccount.deposits?.length) {
+      const empty = document.createElement("p");
+      empty.textContent = "No deposit requests yet.";
+      history.appendChild(empty);
+    } else {
+      savedAccount.deposits.forEach(item => {
+        const row = document.createElement("div");
+        row.className = "deposit-history-row";
+        const detail = document.createElement("span");
+        detail.textContent = item.network.replace("_", " ") + " · $" + Number(item.amount).toFixed(2);
+        const status = document.createElement("strong");
+        status.textContent = item.status.toUpperCase();
+        status.dataset.status = item.status;
+        row.append(detail, status);
+        history.appendChild(row);
+      });
+    }
+  }
+  if (savedAccount?.gateUnlocked) {
+    const note = document.createElement("p");
+    note.className = "gate-unlocked";
+    note.textContent = "THE BLOOD GATE IS OPEN — your deposit has been confirmed.";
+    history?.prepend(note);
+  }
+  loadAdminDeposits();
+}
+
+const depositForm = document.getElementById("deposit-form");
+depositForm?.addEventListener("submit", async event => {
+  event.preventDefault();
+  const button = document.getElementById("deposit-submit-btn");
+  const status = document.getElementById("deposit-status");
+  const old = button.textContent;
+  button.disabled = true;
+  button.textContent = "SENDING OFFERING…";
+  status.textContent = "";
+  try {
+    const response = await fetch("/api/deposits", {
+      method: "POST",
+      headers: telegramHeaders(),
+      body: JSON.stringify({
+        network: document.getElementById("deposit-network").value,
+        amount: Number(document.getElementById("deposit-amount").value),
+        txid: document.getElementById("deposit-txid").value.trim()
+      })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || "Deposit submission failed");
+    status.textContent = "SUBMITTED — waiting for manual confirmation. Your balance has not been credited yet.";
+    depositForm.reset();
+    await loadSavedAccount();
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    button.disabled = false;
+    button.textContent = old;
+  }
+});
+
+async function loadAdminDeposits() {
+  const panel = document.getElementById("admin-deposits");
+  const list = document.getElementById("admin-deposit-list");
+  if (!panel || !tg?.initData) return;
+  try {
+    const response = await fetch("/api/admin/deposits", { headers: telegramHeaders(), cache: "no-store" });
+    if (response.status === 403 || response.status === 401) return;
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "Admin list unavailable");
+    panel.hidden = false;
+    list.replaceChildren();
+    if (!data.deposits.length) {
+      list.textContent = "No pending deposits.";
+      return;
+    }
+    data.deposits.forEach(item => {
+      const card = document.createElement("article");
+      card.className = "admin-deposit-row";
+      const who = item.players?.username ? "@" + item.players.username : (item.players?.display_name || item.players?.telegram_id || item.player_id);
+      const info = document.createElement("p");
+      info.textContent = who + " · " + item.network + " · $" + Number(item.amount).toFixed(2) + " · " + item.txid;
+      const approve = document.createElement("button");
+      approve.type = "button"; approve.textContent = "APPROVE & CREDIT";
+      const reject = document.createElement("button");
+      reject.type = "button"; reject.textContent = "REJECT";
+      const act = async decision => {
+        approve.disabled = reject.disabled = true;
+        try {
+          const result = await fetch("/api/admin/deposits/" + encodeURIComponent(item.id) + "/review", {
+            method: "POST", headers: telegramHeaders(), body: JSON.stringify({ decision })
+          });
+          const payload = await result.json().catch(() => ({}));
+          if (!result.ok) throw new Error(payload.error || "Review failed");
+          card.remove();
+          if (!list.children.length) list.textContent = "No pending deposits.";
+        } catch (error) {
+          showModal("REVIEW FAILED", error.message);
+          approve.disabled = reject.disabled = false;
+        }
+      };
+      approve.addEventListener("click", () => act("approve"));
+      reject.addEventListener("click", () => act("reject"));
+      card.append(info, approve, reject);
+      list.appendChild(card);
+    });
+  } catch (error) {
+    console.warn("Admin deposits unavailable:", error.message);
+  }
+}
