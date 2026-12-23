@@ -156,7 +156,7 @@ function createViewer(host, creature) {
   requestAnimationFrame(tick);
 }
 
-document.querySelectorAll(".beast-model").forEach((host, index) => {
+document.querySelectorAll("#beast-grid .beast-model").forEach((host, index) => {
   const creature = creatures[index];
   if (!creature) return;
   const observer = new IntersectionObserver(entries => {
@@ -167,6 +167,28 @@ document.querySelectorAll(".beast-model").forEach((host, index) => {
   }, {rootMargin:"220px"});
   observer.observe(host);
 });
+
+// Two animated guardians watch the throne entrance.
+const throneWarden = document.getElementById("throne-monster-one");
+const throneKing = document.getElementById("throne-monster-two");
+if (throneWarden) {
+  const observer = new IntersectionObserver(entries => {
+    if (entries.some(entry => entry.isIntersecting)) {
+      createViewer(throneWarden, creatures[2]);
+      observer.disconnect();
+    }
+  }, {rootMargin:"220px"});
+  observer.observe(throneWarden);
+}
+if (throneKing) {
+  const observer = new IntersectionObserver(entries => {
+    if (entries.some(entry => entry.isIntersecting)) {
+      createViewer(throneKing, creatures[5]);
+      observer.disconnect();
+    }
+  }, {rootMargin:"220px"});
+  observer.observe(throneKing);
+}
 
 document.querySelectorAll("[data-beast]").forEach(button => {
   button.addEventListener("click", () => {
@@ -206,6 +228,7 @@ async function loadSavedAccount() {
     savedAccount = await response.json();
     accountSyncMessage = "Your Telegram account is connected.";
     renderDepositDashboard();
+    renderBeastGate();
 
   } catch (error) {
     console.warn("DARK BEASTS account sync unavailable:", error.message);
@@ -312,7 +335,24 @@ function renderDepositDashboard() {
     history?.prepend(note);
   }
   loadAdminDeposits();
+  renderBeastGate();
 }
+
+function renderBeastGate() {
+  const unlocked = Boolean(savedAccount?.gateUnlocked);
+  const locked = document.getElementById("gate-locked");
+  const open = document.getElementById("gate-unlocked");
+  if (locked) locked.hidden = unlocked;
+  if (open) open.hidden = !unlocked;
+}
+document.getElementById("gate-peek")?.addEventListener("click", () => {
+  const secret = document.getElementById("gate-secret");
+  const button = document.getElementById("gate-peek");
+  if (!secret || !button) return;
+  secret.hidden = !secret.hidden;
+  button.innerHTML = secret.hidden ? "REVEAL A SECRET FROM WITHIN <b>⌄</b>" : "HIDE THE SECRET <b>⌃</b>";
+});
+renderBeastGate();
 
 const depositForm = document.getElementById("deposit-form");
 depositForm?.addEventListener("submit", async event => {
