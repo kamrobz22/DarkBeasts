@@ -3,6 +3,13 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "scripts": { "start": "node server.js" },
-  "dependencies": { "express": "^4.21.2" }
+  "scripts": {
+    "build": "esbuild public/app.js --bundle --format=esm --outfile=public/app.bundle.js",
+    "start": "yarn build && node server.js"
+  },
+  "dependencies": {
+    "esbuild": "^0.24.2",
+    "express": "^4.21.2",
+    "three": "^0.170.0"
+  }
 }
