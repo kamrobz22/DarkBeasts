@@ -1,13 +1,12 @@
 # DARK BEASTS
 
-A Telegram Mini App concept set in a cinematic forbidden forest, featuring a dark creature-market interface.
+A Telegram Mini App set in a cinematic forbidden forest.
 
 ## Current stage
-- Responsive dark-horror UI scaffold.
-- Telegram WebApp SDK bootstrap.
-- Six creature identity cards.
-- Safe preview-only deposit/withdraw panels (payments are intentionally disabled).
-- Health endpoint at `/healthz`.
+- Responsive dark-horror interface and six 3D creature viewers.
+- Telegram WebApp authentication validation on the server.
+- Supabase persistence for player profiles, legacy progress, and collection reads.
+- Deposit and withdrawal panels remain preview-only; payments are disabled.
 
 ## Run
 ```bash
@@ -17,9 +16,13 @@ npm start
 
 ## Environment
 - `PORT` (provided by Render)
-- `BOT_USERNAME` (optional; defaults to DarkBeastsWorldBot)
+- `BOT_TOKEN` (Telegram bot token; required for bot polling and WebApp init-data validation)
+- `BOT_USERNAME` (optional)
+- `APP_URL` (optional; public Mini App URL)
+- `SUPABASE_URL` (Supabase project URL)
+- `SUPABASE_SECRET_KEY` (server-only Supabase secret key; never put this in frontend code or GitHub)
 
 ## Important
-This is a UI scaffold, not a live financial platform. Do not enable deposits, earnings, referrals, or withdrawals until a transparent, sustainable rewards model, verified payment monitoring, account database, admin controls, security review, and legal/compliance checks are implemented.
+This is not yet a live financial platform. Deposits, earnings, referrals, and withdrawals remain disabled. Do not enable financial features until payment verification, atomic ledger operations, admin controls, security review, and applicable legal/compliance checks are implemented.
 
-Real animated characters require properly licensed rigged GLB models and animation clips; the current cards are art-direction placeholders, not 3D models.
+The Supabase schema is in `supabase/schema.sql`.
