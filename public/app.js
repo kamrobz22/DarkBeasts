@@ -182,13 +182,28 @@ document.querySelectorAll("[data-beast]").forEach(button => {
   });
 });
 
+let savedAccount = null;
+async function loadSavedAccount() {
+  if (!tg?.initData) return;
+  try {
+    const response = await fetch("/api/me", {
+      headers: { "X-Telegram-Init-Data": tg.initData }
+    });
+    if (!response.ok) throw new Error("Account could not be verified");
+    savedAccount = await response.json();
+  } catch (error) {
+    console.warn("DARK BEASTS account sync unavailable:", error.message);
+  }
+}
+loadSavedAccount();
+
 document.querySelectorAll("[data-action]").forEach(button => {
   button.addEventListener("click", () => {
     const action = button.dataset.action;
     const messages = {
-      collection: ["MY COLLECTION", "Your saved creatures will appear here after collection storage is added. For now, explore the six 3D creatures above."],
+      collection: ["MY COLLECTION", savedAccount ? (savedAccount.beasts.length ? savedAccount.beasts.map(beast => beast.beast_code + " — LEVEL " + beast.level).join("\\n") : "Your collection is connected and saved. No creatures have been added to your account yet.") : "Open DARK BEASTS from the Telegram bot to securely load your saved collection."],
       help: ["HOW TO PLAY", "1. Explore the six creatures. 2. Drag a creature left or right to rotate its 3D model. 3. Tap INSPECT CREATURE to read its story and trigger its action animation when available."],
-      account: ["MY ACCOUNT", "Your Telegram account connection and progress will appear here when account features are ready. This preview does not accept deposits or withdrawals."]
+      account: ["MY ACCOUNT", savedAccount ? ("TELEGRAM ID: " + savedAccount.player.telegram_id + "\\nBALANCE: $" + Number(savedAccount.player.balance).toFixed(2) + "\\nLEGACY LEVEL: " + (savedAccount.progress?.legacy_level || 1) + "\\n\\nYour player profile is connected to secure cloud storage. Payments remain disabled.") : "Open DARK BEASTS from the Telegram bot to connect your verified Telegram account. This preview does not accept deposits or withdrawals."]
     };
     const [heading, message] = messages[action] || ["DARK BEASTS", "Explore the creatures and inspect their 3D models."];
     showModal(heading, message);
