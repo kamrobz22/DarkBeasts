@@ -49,7 +49,7 @@ app.get("/healthz", (_req, res) => res.json({ ok: true, app: "DARK BEASTS" }));
 app.get("/api/config", (_req, res) => res.json({
   appName: "DARK BEASTS",
   botUsername: process.env.BOT_USERNAME || "DarkBeastsWorldBot",
-  paymentsEnabled: false,
+  paymentsEnabled: true,
   persistenceEnabled: Boolean(supabaseUrl && supabaseKey)
 }));
 
@@ -115,6 +115,14 @@ async function requirePlayer(req, res, next) {
   }
 }
 
+function requireAdmin(req, res, next) {
+  const adminId = String(process.env.ADMIN_TELEGRAM_ID || "");
+  if (!adminId || String(req.telegramUser?.id || "") !== adminId) {
+    return res.status(403).json({ error: "Administrator access required" });
+  }
+  next();
+}
+
 app.get("/api/me", requirePlayer, async (req, res) => {
   try {
     const user = req.telegramUser;
@@ -155,7 +163,15 @@ app.get("/api/me", requirePlayer, async (req, res) => {
       "beast_collection",
       "?player_id=eq." + encodeURIComponent(player.id) + "&select=beast_code,level,experience,acquired_at"
     );
-    res.json({ player, progress, beasts });
+    const gate = await supabaseRequest(
+      "beast_gate_access",
+      "?player_id=eq." + encodeURIComponent(player.id) + "&select=unlocked_at"
+    );
+    const deposits = await supabaseRequest(
+      "deposits",
+      "?player_id=eq." + encodeURIComponent(player.id) + "&select=id,network,amount,txid,status,created_at,reviewed_at&order=created_at.desc&limit=10"
+    );
+    res.json({ player, progress, beasts, gateUnlocked: gate.length > 0, deposits });
   } catch (error) {
     console.error("Player load failed:", error.message);
     res.status(503).json({ error: "Could not load saved player data" });
@@ -185,6 +201,63 @@ app.get("/api/referral", requirePlayer, async (req, res) => {
   } catch (error) {
     console.error("Referral link failed:", error.message);
     res.status(503).json({ error: "Could not create referral link" });
+  }
+});
+
+
+app.post("/api/deposits", requirePlayer, async (req, res) => {
+  try {
+    const network = String(req.body?.network || "");
+    const amount = Number(req.body?.amount);
+    const txid = String(req.body?.txid || "").trim();
+    if (!["TON", "USDT_BEP20"].includes(network)) return res.status(400).json({ error: "Choose a supported network" });
+    if (!Number.isFinite(amount) || amount <= 0 || amount > 1000000) return res.status(400).json({ error: "Enter a valid deposit amount" });
+    if (txid.length < 8 || txid.length > 180) return res.status(400).json({ error: "Enter a valid transaction ID (TXID)" });
+    const players = await supabaseRequest("players", "?telegram_id=eq." + encodeURIComponent(req.telegramUser.id) + "&select=id");
+    if (!players[0]) return res.status(404).json({ error: "Player profile not found. Reopen the app." });
+    const created = await supabaseRequest("deposits", "?select=id,network,amount,txid,status,created_at", {
+      method: "POST", body: [{ player_id: players[0].id, network, amount, txid }],
+      prefer: "return=representation"
+    });
+    res.status(201).json({ deposit: created[0], message: "Deposit submitted for manual review." });
+  } catch (error) {
+    const message = error.message || "";
+    if (message.includes("Database request failed")) return res.status(409).json({ error: "This TXID may already have been submitted. Check your deposit history." });
+    console.error("Deposit submission failed:", message);
+    res.status(503).json({ error: "Could not submit deposit. Please try again." });
+  }
+});
+
+app.get("/api/admin/deposits", requirePlayer, requireAdmin, async (_req, res) => {
+  try {
+    const rows = await supabaseRequest("deposits", "?status=eq.pending&select=id,player_id,network,amount,txid,created_at,players(telegram_id,username,display_name)&order=created_at.asc");
+    res.json({ deposits: rows });
+  } catch (error) {
+    console.error("Admin deposits load failed:", error.message);
+    res.status(503).json({ error: "Could not load pending deposits" });
+  }
+});
+
+app.post("/api/admin/deposits/:id/review", requirePlayer, requireAdmin, async (req, res) => {
+  try {
+    const id = String(req.params.id || "");
+    const decision = String(req.body?.decision || "");
+    if (!/^[0-9a-f-]{36}$/i.test(id) || !["approve", "reject"].includes(decision)) {
+      return res.status(400).json({ error: "Invalid review request" });
+    }
+    if (decision === "approve") {
+      const result = await supabaseRequest("rpc/approve_beast_deposit", "", { method: "POST", body: { p_deposit_id: id } });
+      return res.json({ ok: true, result });
+    }
+    const rows = await supabaseRequest("deposits", "?id=eq." + encodeURIComponent(id) + "&status=eq.pending&select=id", {
+      method: "PATCH", body: { status: "rejected", reviewed_at: new Date().toISOString() },
+      prefer: "return=representation"
+    });
+    if (!rows.length) return res.status(409).json({ error: "Deposit was already reviewed or does not exist" });
+    res.json({ ok: true, status: "rejected" });
+  } catch (error) {
+    console.error("Deposit review failed:", error.message);
+    res.status(409).json({ error: "Could not review this deposit. It may already be processed." });
   }
 });
 
