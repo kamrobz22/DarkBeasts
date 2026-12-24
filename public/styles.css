@@ -5,15 +5,22 @@
 .package-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 .package-card{position:relative;overflow:hidden;min-height:430px;border:1px solid #285466;border-radius:20px;background:linear-gradient(180deg,#142f40,#091923);box-shadow:0 18px 45px #0005;display:flex;flex-direction:column;isolation:isolate;transition:transform .25s,border-color .25s}
 .package-card:hover{transform:translateY(-7px);border-color:#16cfff}
-.package-portrait{height:255px;position:relative;overflow:hidden;background-image:url("https://medias.carolinaherrera.com/cdn-cgi/image/width%3D1800%2Cfit%3Dcontain%2Cquality%3D90%2Cformat%3Dauto/medias/sys_master/root/h39/h76/9913981829150/Good-Girl-Gang/Good-Girl-Gang.jpg");background-size:500% 100%;background-repeat:no-repeat;animation:portraitDrift 7s ease-in-out infinite alternate;transform-origin:center bottom}
+.package-portrait{height:255px;position:relative;overflow:hidden;background-size:cover;background-position:center 30%;background-repeat:no-repeat;animation:portraitDrift 8s ease-in-out infinite alternate;transform-origin:center center;will-change:transform;}
+.package-card:nth-child(1) .package-portrait{background-image:url("https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=1000&q=88");background-position:center 24%;}
+.package-card:nth-child(2) .package-portrait{background-image:url("https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=1000&q=88");background-position:center 28%;}
+.package-card:nth-child(3) .package-portrait{background-image:url("https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=1000&q=88");background-position:center 24%;}
+.package-card:nth-child(4) .package-portrait{background-image:url("https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1000&q=88");background-position:center 35%;}
+.package-card:nth-child(5) .package-portrait{background-image:url("https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1000&q=88");background-position:center 28%;}
+.package-card:nth-child(6) .package-portrait{background-image:url("https://images.unsplash.com/photo-1524250502761-1ac6f2e30d43?auto=format&fit=crop&w=1000&q=88");background-position:center 25%;}
 .package-portrait:after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(180deg,transparent,#091923 100%)}
-.package-card:nth-child(1) .package-portrait{background-position:0% center}
-.package-card:nth-child(2) .package-portrait{background-position:25% center;animation-delay:-1s}
-.package-card:nth-child(3) .package-portrait{background-position:50% center;animation-delay:-2s}
-.package-card:nth-child(4) .package-portrait{background-position:75% center;animation-delay:-3s}
-.package-card:nth-child(5) .package-portrait{background-position:100% center;animation-delay:-4s}
-.package-card:nth-child(6) .package-portrait{background-position:50% center;animation-delay:-2.5s}
-@keyframes portraitDrift{0%{transform:scale(1) translateY(0)}100%{transform:scale(1.045) translateY(-5px)}}
+
+
+
+
+
+
+@keyframes portraitDrift{0%{transform:scale(1) translateY(0)}100%{transform:scale(1.065) translateY(-7px)}}
+@media(prefers-reduced-motion:reduce){.package-portrait{animation:none}}
 .package-content{padding:18px 20px 20px;display:flex;flex-direction:column;gap:10px;flex:1}
 .package-tier{font:800 9px "Space Grotesk";letter-spacing:2px;color:var(--cyan)}
 .package-content h3{font-size:23px;margin:0}
