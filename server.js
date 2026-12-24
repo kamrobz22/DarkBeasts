@@ -333,18 +333,18 @@ async function startTelegramBot() {
     await telegram("deleteWebhook", { drop_pending_updates: false });
     await telegram("setMyCommands", {
       commands: [
-        { command: "start", description: "Enter the Forbidden Forest" },
-        { command: "help", description: "How to use DARK BEASTS" }
+        { command: "start", description: "Enter NEXUS RISE" },
+        { command: "help", description: "How to use NEXUS RISE" }
       ]
     });
     try {
       await telegram("setChatMenuButton", {
-        menu_button: { type: "web_app", text: "ENTER THE FOREST", web_app: { url: appUrl } }
+        menu_button: { type: "web_app", text: "OPEN NEXUS RISE", web_app: { url: appUrl } }
       });
     } catch (error) {
       console.warn("Could not set Telegram web app menu button:", error.message);
     }
-    console.log("DARK BEASTS Telegram bot is running.");
+    console.log("NEXUS RISE Telegram bot is running.");
   } catch (error) {
     console.error("Telegram bot setup failed:", error.message);
   }
@@ -379,13 +379,13 @@ async function startTelegramBot() {
           }
           await telegram("sendMessage", {
             chat_id: chatId,
-            text: "🌑 Welcome to DARK BEASTS — Enter the Forbidden Forest.\n\nThe forest is waiting. Open the world and discover the creatures that lurk within.",
-            reply_markup: { inline_keyboard: [[{ text: "🌲 ENTER THE FOREST", web_app: { url: appUrl } }]] }
+            text: "⚡ Welcome to NEXUS RISE — Build Beyond Limits.\n\nYour frontier is ready. Open the Nexus to explore your world, manage your account and track your progress.",
+            reply_markup: { inline_keyboard: [[{ text: "⚡ OPEN NEXUS RISE", web_app: { url: appUrl } }]] }
           });
         } else if (command === "/help") {
           await telegram("sendMessage", {
             chat_id: chatId,
-            text: "Welcome to DARK BEASTS. Send /start to open the Forbidden Forest."
+            text: "Welcome to NEXUS RISE. Send /start to open your frontier."
           });
         }
       }
@@ -399,7 +399,7 @@ async function startTelegramBot() {
 }
 
 app.listen(port, "0.0.0.0", () => {
-  console.log(`DARK BEASTS listening on ${port}`);
+  console.log(`NEXUS RISE listening on ${port}`);
   if (supabaseUrl && supabaseKey) console.log("Supabase persistence configured.");
   else console.warn("Supabase persistence disabled: add SUPABASE_URL and SUPABASE_SECRET_KEY.");
   startTelegramBot();
