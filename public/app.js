@@ -63,14 +63,35 @@ if (coreHost) {
 }
 
 let savedAccount = null;
+let currentLang = "ar";
+function updateAccountSummary() {
+  if (!savedAccount) return;
+  const balance = "$" + Number(savedAccount.player?.balance || 0).toFixed(2);
+  ["hero-balance","account-balance"].forEach(id => { const el=document.getElementById(id); if(el) el.textContent=balance; });
+  const deposits = savedAccount.deposits?.length || 0;
+  const withdrawals = savedAccount.withdrawals?.length || 0;
+  [["deposit-count",deposits],["account-deposits",deposits],["withdraw-count",withdrawals],["account-withdrawals",withdrawals]].forEach(([id,value])=>{const el=document.getElementById(id);if(el)el.textContent=String(value);});
+}
+function applyLanguage(lang) {
+  currentLang = lang === "en" ? "en" : "ar";
+  document.documentElement.lang = currentLang;
+  document.documentElement.dir = currentLang === "ar" ? "rtl" : "ltr";
+  document.body.dir = document.documentElement.dir;
+  document.querySelectorAll("[data-ar][data-en]").forEach(el => { el.innerHTML = el.dataset[currentLang]; });
+  const historyHeading = document.querySelector("#deposit-history h4");
+  if (historyHeading) historyHeading.textContent = currentLang === "ar" ? "سجل الإيداعات" : "YOUR DEPOSIT HISTORY";
+}
+const languageSelect = document.getElementById("lang-switch");
+languageSelect?.addEventListener("change", () => applyLanguage(languageSelect.value));
+applyLanguage("ar");
 let accountSyncMessage = "Checking Telegram session…";
 async function loadSavedAccount() {
   if (!tg) {
-    accountSyncMessage = "Telegram Web App was not detected by this page. Close it and reopen using the OPEN NEXUS RISE button inside Telegram.";
+    accountSyncMessage = "Telegram Web App was not detected by this page. Close it and reopen using the OPEN NOVA CAPITAL button inside Telegram.";
     return;
   }
   if (!tg.initData) {
-    accountSyncMessage = "Telegram opened the page but did not provide a signed session. Reopen the app from the bot's OPEN NEXUS RISE button.";
+    accountSyncMessage = "Telegram opened the page but did not provide a signed session. Reopen the app from the bot's OPEN NOVA CAPITAL button.";
     return;
   }
   try {
@@ -84,14 +105,15 @@ async function loadSavedAccount() {
       throw new Error(accountSyncMessage);
     }
     savedAccount = await response.json();
-    accountSyncMessage = "Your Telegram account is connected.";
+    accountSyncMessage = currentLang === "ar" ? "تم ربط حساب تيليغرام بنجاح." : "Your Telegram account is connected.";
+    updateAccountSummary();
     renderDepositDashboard();
     renderBeastGate();
     loadAdminDeposits();
     loadAdminTreasury();
 
   } catch (error) {
-    console.warn("NEXUS RISE account sync unavailable:", error.message);
+    console.warn("NOVA CAPITAL account sync unavailable:", error.message);
     if (accountSyncMessage === "Checking Telegram session…") {
       accountSyncMessage = "Could not reach the account service. Please try again.";
     }
@@ -101,7 +123,7 @@ loadSavedAccount();
 
 document.querySelectorAll("[data-withdraw]").forEach(button => {
   button.addEventListener("click", () => {
-    showModal("☠ THE TREASURY", "Withdrawals are reviewed and paid manually. A request reserves the amount from your available balance until it is paid or rejected.");
+    showModal("☠ NOVA CAPITAL", "Withdrawals are reviewed and paid manually. A request reserves the amount from your available balance until it is paid or rejected.");
     const modalBox = modal.querySelector(".modal");
     modalBox.querySelector("#withdraw-controls")?.remove();
     const controls = document.createElement("form");
@@ -136,11 +158,11 @@ document.querySelectorAll("[data-action]").forEach(button => {
   button.addEventListener("click", () => {
     const action = button.dataset.action;
     const messages = {
-      collection: ["MY ACTIVITY", savedAccount ? ("DEPOSITS: " + (savedAccount.deposits?.length || 0) + "\nWITHDRAWALS: " + (savedAccount.withdrawals?.length || 0) + "\nYour account activity is saved in the Nexus database.") : "Open NEXUS RISE from the Telegram bot to securely load your saved activity."],
-      help: ["HOW NEXUS RISE WORKS", "1. Open the mini app through Telegram. 2. Check your account and balance. 3. Use the displayed wallet address and matching network to deposit. 4. Submit your TXID for manual review. 5. Request a withdrawal from your account. Pending requests are not payments."],
+      collection: ["MY ACTIVITY", savedAccount ? ("DEPOSITS: " + (savedAccount.deposits?.length || 0) + "\nWITHDRAWALS: " + (savedAccount.withdrawals?.length || 0) + "\nYour account activity is saved in the Nexus database.") : "Open NOVA CAPITAL from the Telegram bot to securely load your saved activity."],
+      help: ["HOW NOVA CAPITAL WORKS", "1. Open the mini app through Telegram. 2. Check your account and balance. 3. Use the displayed wallet address and matching network to deposit. 4. Submit your TXID for manual review. 5. Request a withdrawal from your account. Pending requests are not payments."],
       account: ["MY ACCOUNT", savedAccount ? ("TELEGRAM ID: " + savedAccount.player.telegram_id + "\nBALANCE: $" + Number(savedAccount.player.balance).toFixed(2) + "\nLEGACY LEVEL: " + (savedAccount.progress?.legacy_level || 1) + "\nBLOOD GATE: " + (savedAccount.gateUnlocked ? "UNLOCKED" : "SEALED") + "\n\nYour player profile and deposit history are saved in the cloud.") : accountSyncMessage + " Open the app through Telegram to load your account."]
     };
-    const [heading, message] = messages[action] || ["NEXUS RISE", "Explore the frontier, manage your account and track your transactions."];
+    const [heading, message] = messages[action] || ["NOVA CAPITAL", "Explore the frontier, manage your account and track your transactions."];
     showModal(heading, message);
   });
 });
@@ -168,7 +190,7 @@ fetch("/api/config").then(r => r.json()).then(config => {
 document.querySelectorAll("[data-referral]").forEach(button => {
   button.addEventListener("click", async () => {
     if (!tg?.initData) {
-      showModal("TELEGRAM REQUIRED", "Open NEXUS RISE from Telegram to create your personal invitation link.");
+      showModal("TELEGRAM REQUIRED", "Open NOVA CAPITAL from Telegram to create your personal invitation link.");
       return;
     }
     button.disabled = true;
@@ -182,7 +204,7 @@ document.querySelectorAll("[data-referral]").forEach(button => {
       const data = await response.json().catch(() => ({}));
       if (!response.ok || !data.link) throw new Error(data.error || "Referral link unavailable");
       await navigator.clipboard.writeText(data.link);
-      showModal("INVITATION COPIED", "Your personal NEXUS RISE link has been copied. You earn $0.03 when a new person opens the bot through your link. Each Telegram account is counted once.");
+      showModal("INVITATION COPIED", "Your personal NOVA CAPITAL link has been copied. You earn $0.03 when a new person opens the bot through your link. Each Telegram account is counted once.");
     } catch (error) {
       showModal("INVITATION LINK", error.message + (error.message.includes("clipboard") ? "\\n\\n" : ""));
     } finally {
@@ -201,11 +223,11 @@ function renderDepositDashboard() {
   if (history && savedAccount) {
     history.replaceChildren();
     const heading = document.createElement("h4");
-    heading.textContent = "YOUR DEPOSIT HISTORY";
+    heading.textContent = currentLang === "ar" ? "سجل الإيداعات" : "YOUR DEPOSIT HISTORY";
     history.appendChild(heading);
     if (!savedAccount.deposits?.length) {
       const empty = document.createElement("p");
-      empty.textContent = "No deposit requests yet.";
+      empty.textContent = currentLang === "ar" ? "لا توجد إيداعات مسجلة حتى الآن." : "No deposit requests yet.";
       history.appendChild(empty);
     } else {
       savedAccount.deposits.forEach(item => {
@@ -268,7 +290,7 @@ depositForm?.addEventListener("submit", async event => {
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || "Deposit submission failed");
-    status.textContent = "SUBMITTED — waiting for manual confirmation. Your balance has not been credited yet.";
+    status.textContent = currentLang === "ar" ? "تم تسجيل طلبك وهو بانتظار المراجعة. لم تتم إضافة المبلغ إلى رصيدك بعد." : "Submitted — waiting for manual confirmation. Your balance has not been credited yet.";
     depositForm.reset();
     await loadSavedAccount();
   } catch (error) {
@@ -340,9 +362,7 @@ async function loadAdminTreasury() {
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || "Treasury unavailable");
     panel.hidden = false;
-    const cap = Number(data.treasury?.payout_cap_usd || 10000);
-    const paid = Number(data.treasury?.total_paid_usd || 0);
-    summary.textContent = "PAYOUT CAP: $" + cap.toFixed(2) + " · PAID: $" + paid.toFixed(2) + " · REMAINING CAP: $" + Math.max(0, cap-paid).toFixed(2) + ". This is a configured ceiling, not proof of wallet funding.";
+    summary.textContent = "Withdrawal requests are reviewed manually. Payment is confirmed only after the transfer is actually sent.";
     list.replaceChildren();
     if (!data.pending.length) { list.textContent = "No pending withdrawal requests."; return; }
     data.pending.forEach(item => {
