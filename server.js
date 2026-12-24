@@ -262,7 +262,7 @@ app.post("/api/admin/rewards", requirePlayer, requireAdmin, async (req,res) => {
     const amount=Number(req.body?.amount_usd);
     const purchaseId=req.body?.package_purchase_id?String(req.body.package_purchase_id):null;
     const note=String(req.body?.note||"Trading profit manually approved").slice(0,500);
-    if(!/^\\d{1,20}$/.test(telegramId)||!Number.isFinite(amount)||amount<=0||amount>100000) return res.status(400).json({error:"Enter a valid Telegram ID and reward amount"});
+    if(!/^\d{1,20}$/.test(telegramId)||!Number.isFinite(amount)||amount<=0||amount>100000) return res.status(400).json({error:"Enter a valid Telegram ID and reward amount"});
     if(purchaseId&&!/^[0-9a-f-]{36}$/i.test(purchaseId)) return res.status(400).json({error:"Invalid package reference"});
     const result=await supabaseRequest("rpc/nova_credit_manual_reward","",{method:"POST",body:{
       p_telegram_id:telegramId,p_amount_usd:amount,p_package_purchase_id:purchaseId,p_admin_note:note
