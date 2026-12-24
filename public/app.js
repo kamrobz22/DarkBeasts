@@ -160,7 +160,7 @@ document.querySelectorAll("[data-action]").forEach(button => {
     const messages = {
       collection: ["MY ACTIVITY", savedAccount ? ("DEPOSITS: " + (savedAccount.deposits?.length || 0) + "\nWITHDRAWALS: " + (savedAccount.withdrawals?.length || 0) + "\nYour account activity is saved in the Nexus database.") : "Open NOVA CAPITAL from the Telegram bot to securely load your saved activity."],
       help: ["HOW NOVA CAPITAL WORKS", "1. Open the mini app through Telegram. 2. Check your account and balance. 3. Use the displayed wallet address and matching network to deposit. 4. Submit your TXID for manual review. 5. Request a withdrawal from your account. Pending requests are not payments."],
-      account: ["MY ACCOUNT", savedAccount ? ("TELEGRAM ID: " + savedAccount.player.telegram_id + "\nBALANCE: $" + Number(savedAccount.player.balance).toFixed(2) + "\nLEGACY LEVEL: " + (savedAccount.progress?.legacy_level || 1) + "\nBLOOD GATE: " + (savedAccount.gateUnlocked ? "UNLOCKED" : "SEALED") + "\n\nYour player profile and deposit history are saved in the cloud.") : accountSyncMessage + " Open the app through Telegram to load your account."]
+      account: [currentLang === "ar" ? "بيانات الحساب" : "MY ACCOUNT", savedAccount ? (currentLang === "ar" ? ("معرّف تيليغرام: " + savedAccount.player.telegram_id + "\nالرصيد: $" + Number(savedAccount.player.balance).toFixed(2) + "\n\nحسابك وسجل عملياتك محفوظان.") : ("TELEGRAM ID: " + savedAccount.player.telegram_id + "\nBALANCE: $" + Number(savedAccount.player.balance).toFixed(2) + "\n\nYour account and transaction history are saved.")) : accountSyncMessage]
     };
     const [heading, message] = messages[action] || ["NOVA CAPITAL", "Explore the frontier, manage your account and track your transactions."];
     showModal(heading, message);
@@ -246,7 +246,7 @@ function renderDepositDashboard() {
   if (savedAccount?.gateUnlocked) {
     const note = document.createElement("p");
     note.className = "gate-unlocked";
-    note.textContent = "THE BLOOD GATE IS OPEN — your deposit has been confirmed.";
+    note.textContent = currentLang === "ar" ? "تم تأكيد الإيداع بنجاح." : "Your deposit has been confirmed.";
     history?.prepend(note);
   }
   loadAdminDeposits();
