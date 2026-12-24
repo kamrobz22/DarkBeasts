@@ -229,6 +229,8 @@ async function loadSavedAccount() {
     accountSyncMessage = "Your Telegram account is connected.";
     renderDepositDashboard();
     renderBeastGate();
+    loadAdminDeposits();
+    loadAdminTreasury();
 
   } catch (error) {
     console.warn("DARK BEASTS account sync unavailable:", error.message);
@@ -241,24 +243,33 @@ loadSavedAccount();
 
 document.querySelectorAll("[data-withdraw]").forEach(button => {
   button.addEventListener("click", () => {
-    showModal("☠ THE TREASURY'S CURSE", "ENTER THE AMOUNT YOU WISH TO CLAIM.");
+    showModal("☠ THE TREASURY", "Withdrawals are reviewed and paid manually. A request reserves the amount from your available balance until it is paid or rejected.");
     const modalBox = modal.querySelector(".modal");
     modalBox.querySelector("#withdraw-controls")?.remove();
-    const controls = document.createElement("div");
+    const controls = document.createElement("form");
     controls.id = "withdraw-controls";
-    controls.innerHTML = '<label for="withdraw-amount">AMOUNT · USD</label><input id="withdraw-amount" type="number" min="0.01" step="0.01" placeholder="Enter amount"><p id="withdraw-error" role="alert"></p><button class="primary-btn" id="withdraw-check" type="button"><span>UNSEAL THE TREASURY</span><b>☠</b></button>';
+    controls.innerHTML = '<label for="withdraw-amount">AMOUNT · USD (MINIMUM $10)</label><input id="withdraw-amount" type="number" min="10" step="0.01" placeholder="Enter amount" required><label for="withdraw-network">PAYOUT NETWORK</label><select id="withdraw-network"><option value="TON">TON</option><option value="USDT_BEP20">USDT BEP20</option></select><label for="withdraw-wallet">YOUR RECEIVING WALLET</label><input id="withdraw-wallet" type="text" minlength="12" maxlength="180" placeholder="Paste your wallet address" required><p id="withdraw-error" role="alert"></p><button class="primary-btn" id="withdraw-check" type="submit"><span>SUBMIT MANUAL REQUEST</span><b>☠</b></button>';
     modalBox.querySelector("#modal-ok").before(controls);
     modalBox.querySelector("#modal-ok").hidden = true;
-    controls.querySelector("#withdraw-check").addEventListener("click", () => {
-      const amount = Number(controls.querySelector("#withdraw-amount").value);
+    controls.addEventListener("submit", async event => {
+      event.preventDefault();
+      const submit = controls.querySelector("#withdraw-check");
       const error = controls.querySelector("#withdraw-error");
-      if (!Number.isFinite(amount) || amount <= 0) {
-        error.textContent = "THE OFFERING IS INVALID. ENTER A VALID AMOUNT.";
-      } else if (amount < 10) {
-        error.textContent = "☠ THE TREASURY REJECTS YOU. MINIMUM WITHDRAWAL: $10.";
-      } else {
-        error.textContent = "THE TREASURY GATE IS STILL UNDER CONSTRUCTION. YOUR REQUEST WAS NOT SUBMITTED.";
-      }
+      const amount = Number(controls.querySelector("#withdraw-amount").value);
+      if (!Number.isFinite(amount) || amount < 10) { error.textContent = "MINIMUM WITHDRAWAL IS $10."; return; }
+      if (!tg?.initData) { error.textContent = "OPEN THE APP THROUGH TELEGRAM FIRST."; return; }
+      submit.disabled = true; error.textContent = "SENDING REQUEST…";
+      try {
+        const response = await fetch("/api/withdrawals", {
+          method: "POST", headers: { ...telegramHeaders(), "Content-Type": "application/json" },
+          body: JSON.stringify({ amount, network: controls.querySelector("#withdraw-network").value, wallet_address: controls.querySelector("#withdraw-wallet").value.trim() })
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error || "Request failed.");
+        error.textContent = "REQUEST SAVED. PAYMENT IS MANUAL; YOUR BALANCE IS RESERVED.";
+        await loadSavedAccount();
+        submit.textContent = "REQUEST SUBMITTED";
+      } catch (err) { error.textContent = err.message; submit.disabled = false; }
     });
   });
 });
@@ -458,4 +469,46 @@ async function loadAdminDeposits() {
   } catch (error) {
     console.warn("Admin deposits unavailable:", error.message);
   }
+}
+
+async function loadAdminTreasury() {
+  const panel = document.getElementById("admin-treasury");
+  const summary = document.getElementById("treasury-summary");
+  const list = document.getElementById("admin-withdrawal-list");
+  if (!panel || !tg?.initData) return;
+  try {
+    const response = await fetch("/api/admin/treasury", { headers: telegramHeaders(), cache: "no-store" });
+    if (response.status === 401 || response.status === 403) return;
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "Treasury unavailable");
+    panel.hidden = false;
+    const cap = Number(data.treasury?.payout_cap_usd || 10000);
+    const paid = Number(data.treasury?.total_paid_usd || 0);
+    summary.textContent = "PAYOUT CAP: $" + cap.toFixed(2) + " · PAID: $" + paid.toFixed(2) + " · REMAINING CAP: $" + Math.max(0, cap-paid).toFixed(2) + ". This is a configured ceiling, not proof of wallet funding.";
+    list.replaceChildren();
+    if (!data.pending.length) { list.textContent = "No pending withdrawal requests."; return; }
+    data.pending.forEach(item => {
+      const row = document.createElement("article"); row.className = "admin-deposit-row";
+      const who = item.players?.username ? "@" + item.players.username : (item.players?.display_name || item.players?.telegram_id || item.player_id);
+      const info = document.createElement("p");
+      info.textContent = who + " · $" + Number(item.amount).toFixed(2) + " · " + item.network + " · " + item.wallet_address;
+      const paidBtn = document.createElement("button"); paidBtn.textContent = "MARK PAID";
+      const rejectBtn = document.createElement("button"); rejectBtn.textContent = "REJECT & REFUND";
+      const act = async decision => {
+        paidBtn.disabled = rejectBtn.disabled = true;
+        try {
+          const r = await fetch("/api/admin/withdrawals/" + encodeURIComponent(item.id) + "/review", {
+            method:"POST",headers:{...telegramHeaders(),"Content-Type":"application/json"},
+            body:JSON.stringify({decision,note:decision==="paid"?"Manual payment confirmed by administrator.":"Rejected; balance refunded."})
+          });
+          const result = await r.json().catch(()=>({}));
+          if(!r.ok) throw new Error(result.error || "Review failed");
+          row.remove(); await loadAdminTreasury();
+        } catch(err) { showModal("TREASURY ACTION FAILED",err.message); paidBtn.disabled=rejectBtn.disabled=false; }
+      };
+      paidBtn.addEventListener("click",()=>act("paid"));
+      rejectBtn.addEventListener("click",()=>act("reject"));
+      row.append(info,paidBtn,rejectBtn); list.appendChild(row);
+    });
+  } catch(error) { console.warn("Treasury admin unavailable:",error.message); }
 }
