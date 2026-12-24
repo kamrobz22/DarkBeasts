@@ -1,103 +1,93 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#080b09">
-  <title>DARK BEASTS — The Forbidden Forest</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css">
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script type="module" src="/app.bundle.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080b0b">
+<title>DARK BEASTS — The Lost Roman Gate</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script type="module" src="/app.bundle.js"></script>
 </head>
 <body>
-  <div class="fog fog-a"></div><div class="fog fog-b"></div>
-  <header class="topbar">
-    <a class="brand" href="#"><span class="brand-mark">†</span><span>DARK<br><b>BEASTS</b></span></a>
-    <div class="top-actions"><a class="nav-link" href="#how-to-play">HOW TO PLAY</a><a class="nav-link" href="#market">MY BEASTS</a><a class="nav-link" href="#deposit">DEPOSIT</a><span class="online"><i></i> FOREST ONLINE</span></div>
-  </header>
-  <main>
-    <section class="hero">
-      <div class="hero-copy">
-        <p class="eyebrow">THE FORBIDDEN FOREST</p>
-        <h1>ENTER THE<br><em>WILD</em></h1>
-        <p class="intro">Enter the forest, inspect six creatures, and build your own beast collection. Tap any creature to reveal its story and animation.</p>
-        <a class="primary-btn" href="#market"><span>EXPLORE THE BEASTS</span><b>↗</b></a>
-      </div>
-      <div class="hero-art" aria-label="Dark forest creature artwork">
-        <div class="moon"></div><div class="claw-mark">✣</div>
-        <div class="hero-caption"><span>01 / THE AWAKENING</span><span>UNKNOWN TERRITORY</span></div>
-      </div>
-      <div class="hero-bottom"><span>SCROLL TO DESCEND</span><span class="scroll-line"></span><span>EST. IN THE SHADOWS</span></div>
-    </section>
-    <section class="section-heading" id="market">
-      <div><p class="eyebrow">CHOOSE YOUR NIGHTMARE</p><h2>THE <em>BEAST</em> SANCTUARY</h2></div>
-      <p class="section-note">Six creatures live here. Select one to inspect its 3D model, rotate it, and discover its abilities.</p>
-    </section>
-    <section class="beast-grid" id="beast-grid">
-      <article class="beast-card featured"><div class="beast-visual wolf"><span class="rank">01 / FERAL</span><div class="beast-model" data-model="true"><span class="model-loading">AWAKENING CREATURE…</span></div><span class="visual-name">FANG</span></div><div class="beast-info"><div><h3>FANG</h3><p>THE MOON HUNTER</p></div><span class="rarity">COMMON</span></div><button class="beast-btn" data-beast="FANG">INSPECT CREATURE <b>↗</b></button></article>
-      <article class="beast-card"><div class="beast-visual tiger"><span class="rank">02 / STALKER</span><div class="beast-model" data-model="true"><span class="model-loading">AWAKENING CREATURE…</span></div><span class="visual-name">RAZOR</span></div><div class="beast-info"><div><h3>RAZOR</h3><p>THE BLOOD STRIPE</p></div><span class="rarity rare">RARE</span></div><button class="beast-btn" data-beast="RAZOR">INSPECT CREATURE <b>↗</b></button></article>
-      <article class="beast-card"><div class="beast-visual gorak"><span class="rank">03 / COLOSSUS</span><div class="beast-model" data-model="true"><span class="model-loading">AWAKENING CREATURE…</span></div><span class="visual-name">GORAK</span></div><div class="beast-info"><div><h3>GORAK</h3><p>THE IRON APE</p></div><span class="rarity rare">RARE</span></div><button class="beast-btn" data-beast="GORAK">INSPECT CREATURE <b>↗</b></button></article>
-      <article class="beast-card"><div class="beast-visual venom"><span class="rank">04 / TOXIC</span><div class="beast-model" data-model="true"><span class="model-loading">AWAKENING CREATURE…</span></div><span class="visual-name">VENOM</span></div><div class="beast-info"><div><h3>VENOM</h3><p>THE DEEP-SCALE</p></div><span class="rarity epic">EPIC</span></div><button class="beast-btn" data-beast="VENOM">INSPECT CREATURE <b>↗</b></button></article>
-      <article class="beast-card"><div class="beast-visual shadow"><span class="rank">05 / PHANTOM</span><div class="beast-model" data-model="true"><span class="model-loading">AWAKENING CREATURE…</span></div><span class="visual-name">SHADOW</span></div><div class="beast-info"><div><h3>SHADOW</h3><p>THE GRINNING HUNTER</p></div><span class="rarity epic">EPIC</span></div><button class="beast-btn" data-beast="SHADOW">INSPECT CREATURE <b>↗</b></button></article>
-      <article class="beast-card"><div class="beast-visual titan"><span class="rank">06 / ANCIENT</span><div class="beast-model" data-model="true"><span class="model-loading">AWAKENING CREATURE…</span></div><span class="visual-name">TITAN</span></div><div class="beast-info"><div><h3>TITAN</h3><p>THE HOLLOW KING</p></div><span class="rarity mythic">MYTHIC</span></div><button class="beast-btn" data-beast="TITAN">INSPECT CREATURE <b>↗</b></button></article>
-    </section>
-    <section class="throne-gate" id="beast-gate">
-      <div class="throne-heading">
-        <p class="eyebrow">THE FORBIDDEN THRONE · LEVEL 01</p>
-        <h2>THE <em>BLOOD GATE</em></h2>
-        <p>ONE GATE. SIX LEGENDS. A WORLD HIDDEN BENEATH THE FOREST.</p>
-        <div class="throne-tease">⛧ HUGE SURPRISES WAIT BEHIND THIS GATE ⛧</div>
-      </div>
-      <div class="throne-monsters">
-        <div class="throne-monster"><div class="beast-model" id="throne-monster-one"><span class="model-loading">THE WARDEN IS WAKING…</span></div><span>THE BLOOD WARDEN</span></div>
-        <div class="throne-monster"><div class="beast-model" id="throne-monster-two"><span class="model-loading">THE KING IS WAKING…</span></div><span>THE CURSED KING</span></div>
-      </div>
-      <div class="throne-reward-strip">
-        <span>SECRET MONSTER HUNTS</span><i>✦</i><span>HIDDEN ROOMS</span><i>✦</i><span>LIMITED PRIZE EVENTS</span>
-      </div>
-      <div class="gate-state" id="gate-locked">
-        <h3>DARE TO UNSEAL THE GATE?</h3>
-        <p>A confirmed deposit of <strong>$5 or more</strong> unlocks this chamber. Your deposit is checked manually. No surprise prize or cash reward is guaranteed; active rewards and their rules will be shown before you join.</p>
-        <button class="gate-peek" id="gate-peek" type="button">REVEAL A SECRET FROM WITHIN <b>⌄</b></button>
-        <div class="gate-secret" id="gate-secret" hidden>BEHIND THE GATE: face the ancient guardians, discover secret hunt missions and enter limited prize events when they are active. The next chamber is waiting to be revealed.</div>
-        <a class="gate-cta" href="#deposit">UNSEAL THE BLOOD GATE · $5+ ↗</a>
-      </div>
-      <div class="gate-state" id="gate-unlocked" hidden>
-        <h3>THE THRONE HAS AWAKENED</h3>
-        <p>YOU HAVE ENTERED THE INNER SANCTUM. EXPLORE ITS SECRET HUNTS AND ANY ACTIVE PRIZE EVENTS.</p>
-        <span class="gate-open-mark">⛧ GATE UNSEALED ⛧</span>
-      </div>
-    </section>
-    <section class="deposit-section" id="deposit"><div class="deposit-heading"><p class="eyebrow">FUEL THE BEASTS</p><h2>THE <em>DEPOSIT</em> GATE</h2><p class="deposit-intro">Choose your network and send only the supported asset to the matching wallet address.</p></div><div class="deposit-grid"><article class="deposit-card"><div class="deposit-card-top"><span class="network-icon">TON</span><span class="network-label">TON NETWORK</span></div><h3>TON</h3><p class="deposit-asset">Send TON only on The Open Network.</p><code class="wallet-address">UQA1eTtiVEjyzbs3R6RaC2aV9h0wmJwPIO6p-wqrUgpLElaw</code><button class="copy-wallet" data-copy="UQA1eTtiVEjyzbs3R6RaC2aV9h0wmJwPIO6p-wqrUgpLElaw">COPY TON ADDRESS <b>⧉</b></button></article><article class="deposit-card"><div class="deposit-card-top"><span class="network-icon bsc">BSC</span><span class="network-label">BNB SMART CHAIN</span></div><h3>USDT BEP20</h3><p class="deposit-asset">Send USDT using BEP20 (BSC) network only.</p><code class="wallet-address">0xde11842e97244697662ca79f7d1ebabd717549d9</code><button class="copy-wallet" data-copy="0xde11842e97244697662ca79f7d1ebabd717549d9">COPY BEP20 ADDRESS <b>⧉</b></button></article></div>
-<div class="deposit-submit">
-  <p class="eyebrow">DECLARE YOUR OFFERING</p>
-  <h3>SUBMIT A DEPOSIT</h3>
-  <p>After sending funds to the matching wallet above, submit the exact amount and transaction ID. Your balance and Blood Gate unlock only after manual confirmation.</p>
-  <form id="deposit-form">
-    <label for="deposit-network">NETWORK</label>
-    <select id="deposit-network" required><option value="TON">TON</option><option value="USDT_BEP20">USDT BEP20</option></select>
-    <label for="deposit-amount">AMOUNT</label>
-    <input id="deposit-amount" type="number" min="0.01" step="0.01" placeholder="e.g. 5.00" required>
-    <label for="deposit-txid">TRANSACTION ID (TXID)</label>
-    <input id="deposit-txid" type="text" minlength="8" maxlength="180" placeholder="Paste your transaction ID" required>
-    <button class="copy-wallet" type="submit" id="deposit-submit-btn">SUBMIT FOR REVIEW <b>↗</b></button>
-  </form>
-  <p id="deposit-status" class="deposit-status" aria-live="polite"></p>
-  <div id="deposit-history"></div>
-</div>
-<div id="admin-deposits" class="admin-deposits" hidden>
-  <p class="eyebrow">THRONE KEEPERS ONLY</p><h3>PENDING OFFERINGS</h3>
-  <div id="admin-deposit-list">Loading pending deposits…</div>
-</div>
-<p class="deposit-warning"><strong>IMPORTANT:</strong> Select the correct network before sending. Sending another coin or using the wrong network may result in permanent loss. Deposits are reviewed manually. A confirmed deposit of $5 or more unlocks the Blood Gate.</p></section><section class="how-to-play" id="how-to-play"><p class="eyebrow">NEW TO THE FOREST?</p><h2>HOW TO <em>PLAY</em></h2><div class="steps"><article><span>01</span><h3>EXPLORE</h3><p>Scroll through the six creatures and choose the one you want to discover.</p></article><article><span>02</span><h3>INSPECT</h3><p>Drag a creature left or right to rotate its 3D model. Tap Inspect to see its details.</p></article><article><span>03</span><h3>BUILD YOUR COLLECTION</h3><p>Your collection, account balance, and confirmed deposits are saved to your account.</p></article></div></section><section class="vault">
-      <div><p class="eyebrow">YOUR PERSONAL SPACE</p><h2>YOUR <em>DEN</em></h2><p class="vault-copy">Your profile, deposit requests, balance, and Blood Gate access are stored in the cloud. Deposits are reviewed manually; withdrawals are not active yet.</p></div>
-      <div class="vault-actions"><button class="dark-btn" data-action="collection">◈ &nbsp; MY COLLECTION</button><button class="dark-btn" data-action="help">? &nbsp; HOW TO PLAY</button><button class="dark-btn" data-action="account">⌂ &nbsp; MY ACCOUNT</button><button class="dark-btn" data-referral>↗ &nbsp; INVITE A HUNTER · EARN $0.03</button><button class="dark-btn withdraw-gate-btn" data-withdraw>☠ &nbsp; CLAIM YOUR LOOT</button></div>
-    </section>
-  </main>
-  <footer><span>© DARK BEASTS</span><span>THE FOREST NEVER SLEEPS</span><span>3D CREATURES BY VINISH.DEV · CC BY 4.0</span></footer>
-  <div class="modal-backdrop" id="modal" aria-hidden="true"><div class="modal"><button class="modal-close" id="close-modal">×</button><p class="eyebrow">THE FOREST WHISPERS</p><h2 id="modal-title">COMING SOON</h2><p id="modal-copy">This gate is being prepared. No deposits or withdrawals are active yet.</p><button class="primary-btn" id="modal-ok"><span>RETURN TO THE FOREST</span><b>↗</b></button></div></div>
-</body>
-</html>
+<div class="ambient"></div><div class="grain"></div>
+<header class="topbar">
+ <a class="brand" href="#"><span class="brand-symbol">✥</span><span>DARK <b>BEASTS</b><small>THE LOST EMPIRE</small></span></a>
+ <nav><a href="#chronicle">THE CHRONICLE</a><a href="#sanctuary">BESTIARY</a><a href="#offerings">OFFERINGS</a></nav>
+ <span class="live"><i></i> THE FOREST IS AWAKE</span>
+</header>
+<main>
+<section class="opening" id="top">
+ <div class="opening-copy">
+  <p class="kicker">✦ THE YEAR OF THE FALLEN EMPIRE · 09: THE LAST WATCH ✦</p>
+  <h1>THE GATE<br><em>REMEMBERS.</em></h1>
+  <p class="lead">Beyond the roots and forgotten stones, an ancient Roman sanctuary guards a secret that was buried before the empire fell.</p>
+  <div class="opening-actions"><a class="btn btn-red" href="#gate">APPROACH THE GATE <b>↗</b></a><a class="text-link" href="#chronicle">READ THE CHRONICLE ↓</a></div>
+  <div class="opening-meta"><span>FORBIDDEN TERRITORY</span><span>NO PATH BACK</span><span>EST. BEFORE THE FALL</span></div>
+ </div>
+ <div class="gate-scene" aria-label="Ancient Roman stone gate in an abandoned forest">
+  <div class="moon-halo"></div><div class="ruin ruina"></div><div class="ruin ruinb"></div>
+  <div class="gate-arch"><div class="arch-inner"><div class="door-left"><i></i><b></b><span></span></div><div class="door-right"><i></i><b></b><span></span></div><div class="gate-seal">✥</div></div><div class="arch-stone"></div><div class="column col-left"><i></i><b></b></div><div class="column col-right"><i></i><b></b></div></div>
+  <div class="roots"></div><div class="scene-caption"><span>PORTA NOCTIS</span><span>THE NIGHT GATE · SEALED</span></div>
+ </div>
+ <div class="scroll-hint"><span></span> DESCEND INTO THE RUINS</div>
+</section>
+
+<section class="chronicle section" id="chronicle">
+ <div class="section-tag">I · THE CHRONICLE</div>
+ <div class="story-grid">
+  <div><h2>THE EMPIRE<br>WAS NOT <em>DESTROYED.</em></h2><p class="story-lead">It was locked away.</p></div>
+  <div class="story-copy"><p>Long before the forest swallowed the roads, the Ninth Legion built a sanctuary beneath the old stones. They carved six guardian beasts from the nightmares of their enemies and bound them to a gate that could never be opened by force.</p><p>On the final night, the legion vanished. Their torches still burn beneath the earth. Their commander left one warning:</p><blockquote>“When the roots reach the altar, the gate will call six names. Do not answer unless you are ready to be remembered.”</blockquote><p class="story-sign">— THE LAST INSCRIPTION, YEAR UNKNOWN</p></div>
+ </div>
+ <div class="chapter-row"><article><span>01 / THE OUTER WOOD</span><b>Find the six watchers</b><small>Explore the creatures that guard the ruins.</small></article><article><span>02 / THE NIGHT GATE</span><b>Unseal the sanctuary</b><small>Discover the chamber after its access condition is met.</small></article><article><span>03 / THE INNER ALTAR</span><b>Recover the lost relics</b><small>New chapters and missions can be revealed as they become available.</small></article></div>
+</section>
+
+<section class="gate-section section" id="gate">
+ <div class="section-tag">II · THE SEALED SANCTUARY</div>
+ <div class="gate-heading"><p class="kicker">PORTA NOCTIS · THE NIGHT GATE</p><h2>THE STONE <em>WILL MOVE.</em></h2><p>Two thousand years of silence. One threshold between the forest and what sleeps beneath it.</p></div>
+ <div class="grand-gate" id="grand-gate">
+  <div class="gate-vines"></div><div class="gate-frame"><div class="gate-top"><span>SPQR</span><i>✥</i><span>IX</span></div><div class="gate-leaf leaf-left"><div class="carving">✥</div><div class="rings"></div></div><div class="gate-leaf leaf-right"><div class="carving">✥</div><div class="rings"></div></div><div class="gate-center-mark">IX</div><div class="gate-light"></div></div>
+  <div class="gate-floor"></div>
+ </div>
+ <div class="gate-panel">
+  <div id="gate-locked"><div class="lock-status"><i></i> THE INNER CHAMBER IS SEALED</div><h3>THE FIRST OFFERING</h3><p>A confirmed deposit of <strong>$5 or more</strong> unlocks access to this chamber. Every deposit is checked manually. The amount is credited only after approval; the gate unlocks after the confirmed deposit condition is met.</p><button class="gate-peek" id="gate-peek" type="button">LISTEN TO THE STONE <b>⌄</b></button><div class="gate-secret" id="gate-secret" hidden>Behind the gate: the Inner Sanctum, guardian lore, hidden exploration missions and any active event details. Event prizes, when offered, will show their real rules before participation. No prize is guaranteed by opening the gate.</div><a class="btn btn-red" href="#offerings">MAKE AN OFFERING <b>↗</b></a></div>
+  <div id="gate-unlocked" hidden><div class="lock-status open"><i></i> THE SEAL HAS BEEN BROKEN</div><h3>THE INNER SANCTUM IS OPEN</h3><p>You crossed the threshold. The next chapter of the chronicle is now yours to explore.</p><span class="unsealed-mark">✥ PORTA NOCTIS · APERTA ✥</span></div>
+ </div>
+</section>
+
+<section class="bestiary section" id="sanctuary">
+ <div class="section-head"><div><div class="section-tag">III · THE SIX WATCHERS</div><h2>THE <em>BESTIARY</em></h2></div><p>They were not born here. They were summoned to keep the gate closed. Tap a name to inspect its legend and rotate its 3D form.</p></section>
+ <div class="beast-grid" id="beast-grid">
+  <article class="beast-card"><div class="beast-art"><span class="beast-index">I · FERAL</span><div class="beast-model"><span class="model-loading">AWAKENING…</span></div><b>FANG</b></div><div class="beast-info"><div><h3>FANG</h3><p>THE MOON HUNTER</p></div><span>COMMON</span></div><button class="beast-btn" data-beast="FANG">INSPECT THE WATCHER <b>↗</b></button></article>
+  <article class="beast-card"><div class="beast-art"><span class="beast-index">II · STALKER</span><div class="beast-model"><span class="model-loading">AWAKENING…</span></div><b>RAZOR</b></div><div class="beast-info"><div><h3>RAZOR</h3><p>THE CAVE STALKER</p></div><span class="rare">RARE</span></div><button class="beast-btn" data-beast="RAZOR">INSPECT THE WATCHER <b>↗</b></button></article>
+  <article class="beast-card"><div class="beast-art"><span class="beast-index">III · COLOSSUS</span><div class="beast-model"><span class="model-loading">AWAKENING…</span></div><b>GORAK</b></div><div class="beast-info"><div><h3>GORAK</h3><p>THE IRON COLOSSUS</p></div><span class="rare">RARE</span></div><button class="beast-btn" data-beast="GORAK">INSPECT THE WATCHER <b>↗</b></button></article>
+  <article class="beast-card"><div class="beast-art"><span class="beast-index">IV · ABYSSAL</span><div class="beast-model"><span class="model-loading">AWAKENING…</span></div><b>VENOM</b></div><div class="beast-info"><div><h3>VENOM</h3><p>THE DEEP-SCALE</p></div><span class="epic">EPIC</span></div><button class="beast-btn" data-beast="VENOM">INSPECT THE WATCHER <b>↗</b></button></article>
+  <article class="beast-card"><div class="beast-art"><span class="beast-index">V · PHANTOM</span><div class="beast-model"><span class="model-loading">AWAKENING…</span></div><b>SHADOW</b></div><div class="beast-info"><div><h3>SHADOW</h3><p>THE SWAMP FIEND</p></div><span class="epic">EPIC</span></div><button class="beast-btn" data-beast="SHADOW">INSPECT THE WATCHER <b>↗</b></button></article>
+  <article class="beast-card"><div class="beast-art"><span class="beast-index">VI · ANCIENT</span><div class="beast-model"><span class="model-loading">AWAKENING…</span></div><b>TITAN</b></div><div class="beast-info"><div><h3>TITAN</h3><p>THE HOLLOW KING</p></div><span class="mythic">MYTHIC</span></div><button class="beast-btn" data-beast="TITAN">INSPECT THE WATCHER <b>↗</b></button></article>
+ </div>
+</section>
+
+<section class="offerings section" id="offerings">
+ <div class="section-tag">IV · THE OFFERINGS</div><div class="offer-heading"><h2>PAY THE <em>OLD TOLL.</em></h2><p>Choose the correct network, send the asset to its matching address, then submit your transaction ID. Manual review protects the ledger.</p></div>
+ <div class="wallet-grid">
+  <article class="wallet-card"><div class="wallet-top"><span>01 / OPEN NETWORK</span><b>TON</b></div><h3>TON NETWORK</h3><p>Send TON only on The Open Network.</p><code>UQA1eTtiVEjyzbs3R6RaC2aV9h0wmJwPIO6p-wqrUgpLElaw</code><button class="copy-wallet" data-copy="UQA1eTtiVEjyzbs3R6RaC2aV9h0wmJwPIO6p-wqrUgpLElaw">COPY ADDRESS <b>⧉</b></button></article>
+  <article class="wallet-card"><div class="wallet-top"><span>02 / BNB SMART CHAIN</span><b>BEP20</b></div><h3>USDT BEP20</h3><p>Send USDT using BEP20 (BSC) network only.</p><code>0xde11842e97244697662ca79f7d1ebabd717549d9</code><button class="copy-wallet" data-copy="0xde11842e97244697662ca79f7d1ebabd717549d9">COPY ADDRESS <b>⧉</b></button></article>
+ </div>
+ <div class="submit-panel"><div><div class="section-tag">THE LEDGER</div><h3>REGISTER YOUR OFFERING</h3><p>Submit the exact amount and transaction ID after sending. Your balance and gate access update only after manual confirmation.</p></div>
+  <form id="deposit-form"><label for="deposit-network">NETWORK</label><select id="deposit-network" required><option value="TON">TON</option><option value="USDT_BEP20">USDT BEP20</option></select><label for="deposit-amount">AMOUNT</label><input id="deposit-amount" type="number" min="0.01" step="0.01" placeholder="0.00" required><label for="deposit-txid">TRANSACTION ID (TXID)</label><input id="deposit-txid" type="text" minlength="8" maxlength="180" placeholder="Paste your transaction ID" required><button class="btn btn-red" type="submit" id="deposit-submit-btn">SEND TO THE LEDGER <b>↗</b></button></form>
+  <p id="deposit-status" class="deposit-status" aria-live="polite"></p><div id="deposit-history"></div>
+ </div>
+ <div id="admin-deposits" class="admin-panel" hidden><div class="section-tag">KEEPER OF THE LEDGER</div><h3>PENDING OFFERINGS</h3><div id="admin-deposit-list">Loading…</div></div>
+ <p class="warning"><b>IMPORTANT:</b> Always verify the network before sending. Sending an unsupported asset or using the wrong network may cause permanent loss. Deposits are reviewed manually. No balance is credited before approval.</p>
+</section>
+
+<section class="quests section" id="chronicle-quests"><div class="section-tag">V · THE FOREST TRIALS</div><h2>THREE <em>TRIALS.</em> ONE LEGACY.</h2><div class="quest-grid"><article><span>TRIAL 01</span><h3>THE WHISPERING PATH</h3><p>Explore the bestiary and learn the names of the six watchers.</p><b>EXPLORATION · AVAILABLE</b></article><article><span>TRIAL 02</span><h3>THE BROKEN SEAL</h3><p>Reach the Inner Sanctum after its deposit condition is confirmed.</p><b>GATE ACCESS · $5+ CONFIRMED</b></article><article><span>TRIAL 03</span><h3>THE LOST LEGION</h3><p>Future chapters and event missions will appear here when they are actually released.</p><b>MORE LORE · IN THE MAKING</b></article></div></section>
+
+<section class="den section"><div><div class="section-tag">VI · YOUR PERSONAL CHAMBER</div><h2>YOUR <em>LEGACY.</em></h2><p>Your Telegram profile, balance, creatures, gate access and deposit history are stored with your account.</p></div><div class="den-actions"><button class="dark-btn" data-action="collection">MY COLLECTION</button><button class="dark-btn" data-action="help">HOW TO EXPLORE</button><button class="dark-btn" data-action="account">MY ACCOUNT</button><button class="dark-btn" data-referral>INVITE A SEEKER · EARN $0.03</button><button class="dark-btn withdraw-gate-btn" data-withdraw>ENTER THE TREASURY</button></div></section>
+</main>
+<footer><span>© DARK BEASTS · THE LOST EMPIRE</span><span>THE FOREST KEEPS ITS SECRETS</span><span>AN EXPERIENCE IN THE SHADOWS</span></footer>
+<div class="modal-backdrop" id="modal" aria-hidden="true"><div class="modal"><button class="modal-close" id="close-modal">×</button><p class="section-tag">A WHISPER FROM THE RUINS</p><h2 id="modal-title">THE CHRONICLE</h2><p id="modal-copy">The forest is listening.</p><button class="btn btn-red" id="modal-ok"><span>RETURN TO THE RUINS</span><b>↗</b></button></div></div>
+</body></html>
