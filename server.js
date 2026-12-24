@@ -171,7 +171,11 @@ app.get("/api/me", requirePlayer, async (req, res) => {
       "deposits",
       "?player_id=eq." + encodeURIComponent(player.id) + "&select=id,network,amount,txid,status,created_at,reviewed_at&order=created_at.desc&limit=10"
     );
-    res.json({ player, progress, beasts, gateUnlocked: gate.length > 0, deposits });
+    const withdrawals = await supabaseRequest(
+      "withdrawals",
+      "?player_id=eq." + encodeURIComponent(player.id) + "&select=id,network,amount,wallet_address,status,admin_note,created_at,reviewed_at&order=created_at.desc&limit=10"
+    );
+    res.json({ player, progress, beasts, gateUnlocked: gate.length > 0, deposits, withdrawals });
   } catch (error) {
     console.error("Player load failed:", error.message);
     res.status(503).json({ error: "Could not load saved player data" });
@@ -258,6 +262,59 @@ app.post("/api/admin/deposits/:id/review", requirePlayer, requireAdmin, async (r
   } catch (error) {
     console.error("Deposit review failed:", error.message);
     res.status(409).json({ error: "Could not review this deposit. It may already be processed." });
+  }
+});
+
+
+app.post("/api/withdrawals", requirePlayer, async (req, res) => {
+  try {
+    const amount = Number(req.body?.amount);
+    const network = String(req.body?.network || "");
+    const walletAddress = String(req.body?.wallet_address || "").trim();
+    if (!Number.isFinite(amount) || amount < 10 || amount > 100000) return res.status(400).json({ error: "Minimum withdrawal is $10." });
+    if (!["TON", "USDT_BEP20"].includes(network)) return res.status(400).json({ error: "Choose TON or USDT BEP20." });
+    if (walletAddress.length < 12 || walletAddress.length > 180) return res.status(400).json({ error: "Enter a valid wallet address." });
+    const result = await supabaseRequest("rpc/request_beast_withdrawal", "", {
+      method: "POST",
+      body: { p_telegram_id: req.telegramUser.id, p_amount: amount, p_network: network, p_wallet_address: walletAddress }
+    });
+    res.status(201).json({ ok: true, result });
+  } catch (error) {
+    const msg = error.message || "";
+    const known = ["Minimum withdrawal", "Insufficient balance", "Invalid wallet", "Unsupported network", "Player not found"];
+    const message = known.find(x => msg.includes(x));
+    res.status(message ? 400 : 503).json({ error: message ? msg : "Could not submit withdrawal request." });
+  }
+});
+
+app.get("/api/admin/treasury", requirePlayer, requireAdmin, async (_req, res) => {
+  try {
+    const [config, pending, recent] = await Promise.all([
+      supabaseRequest("treasury_config", "?id=eq.1&select=payout_cap_usd,total_paid_usd,updated_at"),
+      supabaseRequest("withdrawals", "?status=eq.pending&select=id,player_id,network,amount,wallet_address,created_at,players(telegram_id,username,display_name)&order=created_at.asc"),
+      supabaseRequest("withdrawals", "?status=in.(paid,rejected)&select=id,network,amount,status,admin_note,reviewed_at&order=reviewed_at.desc&limit=15")
+    ]);
+    res.json({ treasury: config[0] || null, pending, recent });
+  } catch (error) {
+    console.error("Treasury dashboard failed:", error.message);
+    res.status(503).json({ error: "Could not load treasury dashboard." });
+  }
+});
+
+app.post("/api/admin/withdrawals/:id/review", requirePlayer, requireAdmin, async (req, res) => {
+  try {
+    const id = String(req.params.id || "");
+    const decision = String(req.body?.decision || "");
+    const note = String(req.body?.note || "").slice(0, 500);
+    if (!/^[0-9a-f-]{36}$/i.test(id) || !["paid", "reject"].includes(decision)) return res.status(400).json({ error: "Invalid review request." });
+    const result = await supabaseRequest("rpc/review_beast_withdrawal", "", {
+      method: "POST",
+      body: { p_withdrawal_id: id, p_decision: decision, p_admin_note: note }
+    });
+    res.json({ ok: true, result });
+  } catch (error) {
+    const msg = error.message || "";
+    res.status(409).json({ error: msg.includes("Configured payout cap") ? "The configured $10,000 payout cap has been reached." : "Could not review this withdrawal." });
   }
 });
 
