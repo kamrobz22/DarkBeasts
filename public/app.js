@@ -1,5 +1,4 @@
 import * as THREE from "three";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
 const tg = window.Telegram?.WebApp;
 tg?.ready();
@@ -67,11 +66,11 @@ let savedAccount = null;
 let accountSyncMessage = "Checking Telegram session…";
 async function loadSavedAccount() {
   if (!tg) {
-    accountSyncMessage = "Telegram Web App was not detected by this page. Close it and reopen using the ENTER THE FOREST button inside Telegram.";
+    accountSyncMessage = "Telegram Web App was not detected by this page. Close it and reopen using the OPEN NEXUS RISE button inside Telegram.";
     return;
   }
   if (!tg.initData) {
-    accountSyncMessage = "Telegram opened the page but did not provide a signed session. Reopen the app from the bot's ENTER THE FOREST button.";
+    accountSyncMessage = "Telegram opened the page but did not provide a signed session. Reopen the app from the bot's OPEN NEXUS RISE button.";
     return;
   }
   try {
@@ -141,7 +140,7 @@ document.querySelectorAll("[data-action]").forEach(button => {
       help: ["HOW NEXUS RISE WORKS", "1. Open the mini app through Telegram. 2. Check your account and balance. 3. Use the displayed wallet address and matching network to deposit. 4. Submit your TXID for manual review. 5. Request a withdrawal from your account. Pending requests are not payments."],
       account: ["MY ACCOUNT", savedAccount ? ("TELEGRAM ID: " + savedAccount.player.telegram_id + "\nBALANCE: $" + Number(savedAccount.player.balance).toFixed(2) + "\nLEGACY LEVEL: " + (savedAccount.progress?.legacy_level || 1) + "\nBLOOD GATE: " + (savedAccount.gateUnlocked ? "UNLOCKED" : "SEALED") + "\n\nYour player profile and deposit history are saved in the cloud.") : accountSyncMessage + " Open the app through Telegram to load your account."]
     };
-    const [heading, message] = messages[action] || ["DARK BEASTS", "Explore the creatures and inspect their 3D models."];
+    const [heading, message] = messages[action] || ["NEXUS RISE", "Explore the frontier, manage your account and track your transactions."];
     showModal(heading, message);
   });
 });
