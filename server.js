@@ -45,9 +45,9 @@ app.get("/models/:file", async (req, res) => {
   }
 });
 
-app.get("/healthz", (_req, res) => res.json({ ok: true, app: "NEXUS RISE" }));
+app.get("/healthz", (_req, res) => res.json({ ok: true, app: "NOVA CAPITAL" }));
 app.get("/api/config", (_req, res) => res.json({
-  appName: "NEXUS RISE",
+  appName: "NOVA CAPITAL",
   botUsername: process.env.BOT_USERNAME || "NexusRiseWorldBot",
   paymentsEnabled: true,
   persistenceEnabled: Boolean(supabaseUrl && supabaseKey)
@@ -314,7 +314,7 @@ app.post("/api/admin/withdrawals/:id/review", requirePlayer, requireAdmin, async
     res.json({ ok: true, result });
   } catch (error) {
     const msg = error.message || "";
-    res.status(409).json({ error: msg.includes("Configured payout cap") ? "The configured $10,000 payout cap has been reached." : "Could not review this withdrawal." });
+    res.status(409).json({ error: msg.includes("Configured payout cap") ? "Withdrawal processing is temporarily unavailable." : "Could not review this withdrawal." });
   }
 });
 
@@ -333,18 +333,18 @@ async function startTelegramBot() {
     await telegram("deleteWebhook", { drop_pending_updates: false });
     await telegram("setMyCommands", {
       commands: [
-        { command: "start", description: "Enter NEXUS RISE" },
-        { command: "help", description: "How to use NEXUS RISE" }
+        { command: "start", description: "Enter NOVA CAPITAL" },
+        { command: "help", description: "How to use NOVA CAPITAL" }
       ]
     });
     try {
       await telegram("setChatMenuButton", {
-        menu_button: { type: "web_app", text: "OPEN NEXUS RISE", web_app: { url: appUrl } }
+        menu_button: { type: "web_app", text: "OPEN NOVA CAPITAL", web_app: { url: appUrl } }
       });
     } catch (error) {
       console.warn("Could not set Telegram web app menu button:", error.message);
     }
-    console.log("NEXUS RISE Telegram bot is running.");
+    console.log("NOVA CAPITAL Telegram bot is running.");
   } catch (error) {
     console.error("Telegram bot setup failed:", error.message);
   }
@@ -379,13 +379,13 @@ async function startTelegramBot() {
           }
           await telegram("sendMessage", {
             chat_id: chatId,
-            text: "⚡ Welcome to NEXUS RISE — Build Beyond Limits.\n\nYour frontier is ready. Open the Nexus to explore your world, manage your account and track your progress.",
-            reply_markup: { inline_keyboard: [[{ text: "⚡ OPEN NEXUS RISE", web_app: { url: appUrl } }]] }
+            text: "⚡ مرحباً بك في NOVA CAPITAL.\n\nمن هنا يمكنك متابعة حسابك وإدارة الإيداع والسحب وسجل العمليات.\n\nWelcome to NOVA CAPITAL. Manage your balance, deposits, withdrawals and account activity.",
+            reply_markup: { inline_keyboard: [[{ text: "⚡ OPEN NOVA CAPITAL", web_app: { url: appUrl } }]] }
           });
         } else if (command === "/help") {
           await telegram("sendMessage", {
             chat_id: chatId,
-            text: "Welcome to NEXUS RISE. Send /start to open your frontier."
+            text: "NOVA CAPITAL — لإدارة حسابك افتح /start.\nUse /start to open your account dashboard."
           });
         }
       }
@@ -399,7 +399,7 @@ async function startTelegramBot() {
 }
 
 app.listen(port, "0.0.0.0", () => {
-  console.log(`NEXUS RISE listening on ${port}`);
+  console.log(`NOVA CAPITAL listening on ${port}`);
   if (supabaseUrl && supabaseKey) console.log("Supabase persistence configured.");
   else console.warn("Supabase persistence disabled: add SUPABASE_URL and SUPABASE_SECRET_KEY.");
   startTelegramBot();
