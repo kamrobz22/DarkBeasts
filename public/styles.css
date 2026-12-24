@@ -49,3 +49,11 @@
 .package-card:nth-child(4) .package-portrait{background-image:url("https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1000&q=88");background-position:center 35%}
 .package-card:nth-child(5) .package-portrait{background-image:url("https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1000&q=88");background-position:center 28%}
 .package-card:nth-child(6) .package-portrait{background-image:url("https://images.unsplash.com/photo-1524250502761-1ac6f2e30d43?auto=format&fit=crop&w=1000&q=88");background-position:center 25%}
+
+/* Beach-inspired Dark Beasts hero and collection styling */
+.hero-visual{background:linear-gradient(180deg,rgba(4,13,28,.32),rgba(4,13,28,.92)),url("https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1400&q=90") center/cover;border:1px solid #5ad9ff55;box-shadow:0 24px 70px #0009}
+.hero-visual .visual-head,.hero-visual .visual-balance,.hero-visual .visual-bottom{background:rgba(5,15,30,.58);backdrop-filter:blur(12px);border:1px solid #ffffff22;border-radius:14px;padding:14px}
+.hero-visual .visual-balance{margin:14px 0}
+.package-card{background:linear-gradient(180deg,#17384b,#091923);border-color:#3b7189}
+.package-portrait{height:285px}
+.package-disclaimer{font-size:11px;opacity:.85;background:#10283a;border-color:#3c7188;color:#c4e8f7}
