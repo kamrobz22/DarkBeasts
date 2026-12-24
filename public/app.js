@@ -87,11 +87,11 @@ applyLanguage("ar");
 let accountSyncMessage = "Checking Telegram session…";
 async function loadSavedAccount() {
   if (!tg) {
-    accountSyncMessage = "Telegram Web App was not detected by this page. Close it and reopen using the OPEN NOVA CAPITAL button inside Telegram.";
+    accountSyncMessage = "Telegram Web App was not detected by this page. Close it and reopen using the OPEN DARK BEASTS button inside Telegram.";
     return;
   }
   if (!tg.initData) {
-    accountSyncMessage = "Telegram opened the page but did not provide a signed session. Reopen the app from the bot's OPEN NOVA CAPITAL button.";
+    accountSyncMessage = "Telegram opened the page but did not provide a signed session. Reopen the app from the bot's OPEN DARK BEASTS button.";
     return;
   }
   try {
@@ -115,7 +115,7 @@ async function loadSavedAccount() {
     loadAdminPackages();
 
   } catch (error) {
-    console.warn("NOVA CAPITAL account sync unavailable:", error.message);
+    console.warn("DARK BEASTS account sync unavailable:", error.message);
     if (accountSyncMessage === "Checking Telegram session…") {
       accountSyncMessage = "Could not reach the account service. Please try again.";
     }
@@ -125,7 +125,7 @@ loadSavedAccount();
 
 document.querySelectorAll("[data-withdraw]").forEach(button => {
   button.addEventListener("click", () => {
-    showModal("☠ NOVA CAPITAL", "Withdrawals are reviewed and paid manually. A request reserves the amount from your available balance until it is paid or rejected.");
+    showModal("☠ DARK BEASTS", "Withdrawals are reviewed and paid manually. A request reserves the amount from your available balance until it is paid or rejected.");
     const modalBox = modal.querySelector(".modal");
     modalBox.querySelector("#withdraw-controls")?.remove();
     const controls = document.createElement("form");
@@ -160,11 +160,11 @@ document.querySelectorAll("[data-action]").forEach(button => {
   button.addEventListener("click", () => {
     const action = button.dataset.action;
     const messages = {
-      collection: ["MY ACTIVITY", savedAccount ? ("DEPOSITS: " + (savedAccount.deposits?.length || 0) + "\nWITHDRAWALS: " + (savedAccount.withdrawals?.length || 0) + "\nYour account activity is saved in the Nexus database.") : "Open NOVA CAPITAL from the Telegram bot to securely load your saved activity."],
-      help: ["HOW NOVA CAPITAL WORKS", "1. Open the mini app through Telegram. 2. Check your account and balance. 3. Use the displayed wallet address and matching network to deposit. 4. Submit your TXID for manual review. 5. Request a withdrawal from your account. Pending requests are not payments."],
+      collection: ["MY ACTIVITY", savedAccount ? ("DEPOSITS: " + (savedAccount.deposits?.length || 0) + "\nWITHDRAWALS: " + (savedAccount.withdrawals?.length || 0) + "\nYour account activity is saved in the Nexus database.") : "Open DARK BEASTS from the Telegram bot to securely load your saved activity."],
+      help: ["HOW DARK BEASTS WORKS", "1. Open the mini app through Telegram. 2. Check your account and balance. 3. Use the displayed wallet address and matching network to deposit. 4. Submit your TXID for manual review. 5. Request a withdrawal from your account. Pending requests are not payments."],
       account: [currentLang === "ar" ? "بيانات الحساب" : "MY ACCOUNT", savedAccount ? (currentLang === "ar" ? ("معرّف تيليغرام: " + savedAccount.player.telegram_id + "\nالرصيد: $" + Number(savedAccount.player.balance).toFixed(2) + "\n\nحسابك وسجل عملياتك محفوظان.") : ("TELEGRAM ID: " + savedAccount.player.telegram_id + "\nBALANCE: $" + Number(savedAccount.player.balance).toFixed(2) + "\n\nYour account and transaction history are saved.")) : accountSyncMessage]
     };
-    const [heading, message] = messages[action] || ["NOVA CAPITAL", "Explore the frontier, manage your account and track your transactions."];
+    const [heading, message] = messages[action] || ["DARK BEASTS", "Explore the frontier, manage your account and track your transactions."];
     showModal(heading, message);
   });
 });
@@ -192,7 +192,7 @@ fetch("/api/config").then(r => r.json()).then(config => {
 document.querySelectorAll("[data-referral]").forEach(button => {
   button.addEventListener("click", async () => {
     if (!tg?.initData) {
-      showModal("TELEGRAM REQUIRED", "Open NOVA CAPITAL from Telegram to create your personal invitation link.");
+      showModal("TELEGRAM REQUIRED", "Open DARK BEASTS from Telegram to create your personal invitation link.");
       return;
     }
     button.disabled = true;
@@ -206,7 +206,7 @@ document.querySelectorAll("[data-referral]").forEach(button => {
       const data = await response.json().catch(() => ({}));
       if (!response.ok || !data.link) throw new Error(data.error || "Referral link unavailable");
       await navigator.clipboard.writeText(data.link);
-      showModal("INVITATION COPIED", "Your personal NOVA CAPITAL link has been copied. You earn $0.03 when a new person opens the bot through your link. Each Telegram account is counted once.");
+      showModal("INVITATION COPIED", "Your personal DARK BEASTS link has been copied. You earn $0.03 when a new person opens the bot through your link. Each Telegram account is counted once.");
     } catch (error) {
       showModal("INVITATION LINK", error.message + (error.message.includes("clipboard") ? "\\n\\n" : ""));
     } finally {
@@ -407,7 +407,7 @@ async function loadPackages() {
     grid.replaceChildren();
     data.packages.forEach((item,index)=>{
       const card=document.createElement("article");card.className="package-card";
-      const portrait=document.createElement("div");portrait.className="package-portrait";portrait.setAttribute("role","img");portrait.setAttribute("aria-label","Fashion model portrait");
+      const portrait=document.createElement("div");portrait.className="package-portrait";portrait.setAttribute("role","img");portrait.setAttribute("aria-label",["European woman at a tropical beach","Scandinavian woman in a luxury hotel suite","Mediterranean woman aboard a yacht","French woman in a VIP lounge","British woman at a modern resort","Eastern European woman in a penthouse"][index%6]);
       const body=document.createElement("div");body.className="package-content";
       const tier=document.createElement("span");tier.className="package-tier";tier.textContent=item.tier;
       const name=document.createElement("h3");name.textContent=item.name;
