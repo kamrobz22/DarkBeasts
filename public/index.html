@@ -1,79 +1,35 @@
 <!doctype html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#08051c">
-<title>NEXUS RISE — Build Beyond</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Orbitron:wght@500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/styles.css">
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
-<script type="module" src="/app.bundle.js"></script>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071521"><title>NOVA CAPITAL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css"><script src="https://telegram.org/js/telegram-web-app.js"></script><script type="module" src="/app.bundle.js"></script>
 </head>
 <body>
-<div class="aurora aurora-one"></div><div class="aurora aurora-two"></div><div class="noise"></div>
-<header class="topbar">
- <a class="brand" href="#home"><span class="brand-mark">N<span>✦</span></span><span>NEXUS <b>RISE</b><small>BUILD BEYOND LIMITS</small></span></a>
- <nav><a href="#world">THE WORLD</a><a href="#missions">MISSIONS</a><a href="#vault">WALLET</a></nav>
- <a class="status-pill" href="#account"><i></i> SYSTEM ONLINE</a>
-</header>
+<div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
+<header class="topbar"><a class="brand" href="#home"><span class="brand-icon">N</span><span>NOVA <b>CAPITAL</b><small>INVEST • TRACK • GROW</small></span></a>
+<nav><a href="#dashboard" data-ar="الرئيسية" data-en="Dashboard">الرئيسية</a><a href="#deposit-area" data-ar="الإيداع" data-en="Deposit">الإيداع</a><a href="#account" data-ar="حسابي" data-en="My account">حسابي</a></nav>
+<div class="top-actions"><select id="lang-switch" aria-label="Language"><option value="ar">العربية</option><option value="en">English</option></select><span class="live"><i></i><b data-ar="النظام متصل" data-en="SYSTEM ONLINE">النظام متصل</b></span></div></header>
 <main>
-<section class="hero" id="home">
- <div class="hero-copy">
-  <div class="eyebrow"><span></span> SECTOR 09 · FRONTIER NETWORK</div>
-  <h1>BUILD<br><em>BEYOND.</em></h1>
-  <p class="hero-lead">A new world is waiting. Power your core, expand your territory, complete missions and rise through the Nexus.</p>
-  <div class="hero-actions"><a class="button button-primary" href="#world">ENTER THE NEXUS <b>↗</b></a><a class="button button-ghost" href="#missions">VIEW MISSIONS <span>↓</span></a></div>
-  <div class="hero-stats"><div><b>01</b><span>YOUR CORE</span></div><div><b>∞</b><span>NEW FRONTIERS</span></div><div><b>24/7</b><span>LIVE WORLD</span></div></div>
- </div>
- <div class="core-stage" id="core-stage">
-  <div class="stage-grid"></div><div class="stage-orbit orbit-a"></div><div class="stage-orbit orbit-b"></div>
-  <div class="core-glow"></div><div id="nexus-canvas" aria-label="Animated three dimensional energy core"></div>
-  <div class="stage-label stage-label-top"><i></i> NEXUS CORE / 01</div>
-  <div class="stage-label stage-label-bottom"><span>POWER SOURCE</span><b>STABLE</b></div>
-  <div class="stage-coordinate">37° 09' · SECTOR N</div>
- </div>
- <div class="hero-bottom"><span>YOUR WORLD. YOUR PROGRESS.</span><span>SCROLL TO EXPLORE ↓</span></div>
+<section class="hero" id="home"><div class="hero-copy"><div class="eyebrow" data-ar="منصة مالية • لوحة تحكم شخصية" data-en="FINANCIAL PLATFORM • PERSONAL DASHBOARD">منصة مالية • لوحة تحكم شخصية</div>
+<h1 data-ar="استثمر بوعي.<br><em>وتابع كل خطوة.</em>" data-en="INVEST WITH CLARITY.<br><em>TRACK EVERY MOVE.</em>">استثمر بوعي.<br><em>وتابع كل خطوة.</em></h1>
+<p data-ar="مساحة واحدة لإدارة رصيدك، متابعة الإيداعات والسحوبات، والاطلاع على المكافآت المتاحة بشروط واضحة." data-en="One place to manage your balance, follow deposits and withdrawals, and review available rewards with clear terms.">مساحة واحدة لإدارة رصيدك، متابعة الإيداعات والسحوبات، والاطلاع على المكافآت المتاحة بشروط واضحة.</p>
+<div class="hero-actions"><a class="btn primary" href="#dashboard" data-ar="افتح لوحة حسابك ←" data-en="OPEN YOUR DASHBOARD →">افتح لوحة حسابك ←</a><a class="btn secondary" href="#deposit-area" data-ar="إيداع جديد" data-en="MAKE A DEPOSIT">إيداع جديد</a></div>
+<div class="trust-row"><span>✓ <b data-ar="عمليات موثقة" data-en="TRACKED TRANSACTIONS">عمليات موثقة</b></span><span>✓ <b data-ar="مراجعة يدوية" data-en="MANUAL REVIEW">مراجعة يدوية</b></span><span>✓ <b data-ar="سجل محفوظ" data-en="SAVED HISTORY">سجل محفوظ</b></span></div></div>
+<div class="hero-visual"><div class="visual-head"><span data-ar="مركز التحكم" data-en="CONTROL CENTER">مركز التحكم</span><b><i></i> LIVE</b></div><div class="visual-balance"><small data-ar="رصيد الحساب" data-en="ACCOUNT BALANCE">رصيد الحساب</small><strong id="hero-balance">—</strong><span data-ar="يظهر بعد ربط حساب تيليغرام" data-en="Available after Telegram account sync">يظهر بعد ربط حساب تيليغرام</span></div><div class="chart-wrap"><div class="chart-label"><span data-ar="متابعة النشاط" data-en="ACTIVITY OVERVIEW">متابعة النشاط</span><b>● ● ●</b></div><svg viewBox="0 0 500 150" role="img" aria-label="Decorative activity chart"><defs><linearGradient id="area" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#00e6a8" stop-opacity=".32"/><stop offset="1" stop-color="#00e6a8" stop-opacity="0"/></linearGradient></defs><path d="M0 118 C40 108 50 90 85 100 S130 115 160 78 S210 88 245 65 S300 90 330 54 S380 70 410 35 S460 42 500 15 L500 150 L0 150Z" fill="url(#area)"/><path d="M0 118 C40 108 50 90 85 100 S130 115 160 78 S210 88 245 65 S300 90 330 54 S380 70 410 35 S460 42 500 15" fill="none" stroke="#00e6a8" stroke-width="3" stroke-linecap="round"/></svg><div class="chart-foot"><span data-ar="حركة الحساب" data-en="ACCOUNT ACTIVITY">حركة الحساب</span><span data-ar="الرسم توضيحي وليس عائداً استثمارياً" data-en="Illustrative only — not investment returns">الرسم توضيحي وليس عائداً استثمارياً</span></div></div><div class="visual-bottom"><div><small data-ar="الإيداعات" data-en="DEPOSITS">الإيداعات</small><b id="deposit-count">—</b></div><div><small data-ar="السحوبات" data-en="WITHDRAWALS">السحوبات</small><b id="withdraw-count">—</b></div><div><small data-ar="حالة الحساب" data-en="ACCOUNT STATUS">حالة الحساب</small><b class="good" data-ar="متابعة" data-en="TRACKED">متابعة</b></div></div></div></section>
+<section class="dashboard section" id="dashboard"><div class="section-title"><div><div class="eyebrow" data-ar="01 / حسابك" data-en="01 / YOUR ACCOUNT">01 / حسابك</div><h2 data-ar="لوحة <em>الحساب</em>" data-en="ACCOUNT <em>DASHBOARD</em>">لوحة <em>الحساب</em></h2></div><p data-ar="كل معلوماتك المالية وسجل عملياتك في مكان واحد." data-en="Your account information and transaction history in one place.">كل معلوماتك المالية وسجل عملياتك في مكان واحد.</p></div>
+<div class="account-grid"><article class="metric-card balance-card"><span data-ar="الرصيد المتاح" data-en="AVAILABLE BALANCE">الرصيد المتاح</span><strong id="account-balance">—</strong><small data-ar="الرصيد يتغير بعد تأكيد العمليات فقط" data-en="Balance changes only after transactions are confirmed">الرصيد يتغير بعد تأكيد العمليات فقط</small></article><article class="metric-card"><span data-ar="إجمالي طلبات الإيداع" data-en="DEPOSIT REQUESTS">إجمالي طلبات الإيداع</span><strong id="account-deposits">—</strong><small data-ar="طلباتك المسجلة" data-en="Your submitted requests">طلباتك المسجلة</small></article><article class="metric-card"><span data-ar="إجمالي طلبات السحب" data-en="WITHDRAWAL REQUESTS">إجمالي طلبات السحب</span><strong id="account-withdrawals">—</strong><small data-ar="طلباتك المسجلة" data-en="Your submitted requests">طلباتك المسجلة</small></article></div>
+<div class="action-grid"><button class="action-card" data-action="account"><span>◉</span><b data-ar="بيانات الحساب" data-en="ACCOUNT DETAILS">بيانات الحساب</b><small data-ar="معرّفك وحالة رصيدك" data-en="Your ID and balance status">معرّفك وحالة رصيدك</small></button><button class="action-card" data-action="collection"><span>▤</span><b data-ar="سجل العمليات" data-en="TRANSACTION HISTORY">سجل العمليات</b><small data-ar="الإيداعات والسحوبات" data-en="Deposits and withdrawals">الإيداعات والسحوبات</small></button><button class="action-card" data-action="help"><span>ⓘ</span><b data-ar="كيف تعمل المنصة؟" data-en="HOW IT WORKS">كيف تعمل المنصة؟</b><small data-ar="شرح الخطوات والرسوم" data-en="Steps and important terms">شرح الخطوات والرسوم</small></button></div>
 </section>
-
-<section class="world section" id="world">
- <div class="section-heading"><div><div class="eyebrow">01 / THE NEW FRONTIER</div><h2>ONE CORE.<br><em>INFINITE POSSIBILITIES.</em></h2></div><p>Start with your own energy core. Explore the system, build your progress and unlock new areas as real features become available.</p></div>
- <div class="world-grid">
-  <article class="feature-card feature-main"><div class="feature-visual city-visual"><div class="city-sun"></div><div class="city-silhouette"></div><div class="city-beam"></div><span class="visual-tag">NEXUS CITY / 01</span></div><div class="feature-copy"><span class="card-index">01 — YOUR BASE</span><h3>THE LAST CITY</h3><p>A frontier outpost at the edge of a new digital world. Your journey starts here.</p><span class="feature-state"><i></i> WORLD HUB</span></div></article>
-  <article class="feature-card"><div class="feature-visual reactor-visual"><div class="reactor-ring"></div><div class="reactor-ball"></div><span class="visual-tag">ENERGY GRID</span></div><div class="feature-copy"><span class="card-index">02 — POWER</span><h3>ENERGY CORE</h3><p>Track your account balance and confirmed activity from one clear dashboard.</p><span class="feature-state blue"><i></i> ACCOUNT LINKED</span></div></article>
-  <article class="feature-card"><div class="feature-visual portal-visual"><div class="portal-ring"></div><div class="portal-light"></div><span class="visual-tag">FRONTIER GATE</span></div><div class="feature-copy"><span class="card-index">03 — EXPANSION</span><h3>NEW TERRITORIES</h3><p>New areas and challenges will appear here only when they are ready to use.</p><span class="feature-state violet"><i></i> EXPANSION ZONE</span></div></article>
- </div>
-</section>
-
-<section class="missions section" id="missions">
- <div class="eyebrow">02 / OPERATIONS</div><div class="mission-heading"><h2>YOUR NEXT<br><em>MOVE STARTS HERE.</em></h2><p>Clear actions. Clear status. No hidden conditions.</p></div>
- <div class="mission-list">
-  <article><div class="mission-icon cyan">01</div><div><span>OPERATION / EXPLORE</span><h3>CONNECT YOUR PROFILE</h3><p>Open this mini app through Telegram to load your saved account.</p></div><b class="mission-tag">CORE</b></article>
-  <article><div class="mission-icon purple">02</div><div><span>OPERATION / INVITE</span><h3>GROW THE NETWORK</h3><p>Share your personal referral link. The current referral reward is shown before you share.</p></div><button class="small-action" data-referral>GET INVITE LINK ↗</button></article>
-  <article><div class="mission-icon orange">03</div><div><span>OPERATION / ACCOUNT</span><h3>CHECK YOUR STATUS</h3><p>See your balance, deposit requests and withdrawal history in your account panel.</p></div><button class="small-action" data-action="account">OPEN ACCOUNT ↗</button></article>
- </div>
-</section>
-
-<section class="vault section" id="vault">
- <div class="vault-heading"><div><div class="eyebrow">03 / SECURE TRANSFER</div><h2>THE <em>VAULT.</em></h2></div><p>Send only through the matching network. Deposits are reviewed manually; your balance changes only after confirmation.</p></div>
- <div class="wallet-grid">
-  <article class="wallet-card"><div class="wallet-top"><span>NETWORK 01</span><b>TON</b></div><div class="network-symbol ton-symbol">T</div><h3>TON NETWORK</h3><p>Send TON only on The Open Network.</p><code>UQA1eTtiVEjyzbs3R6RaC2aV9h0wmJwPIO6p-wqrUgpLElaw</code><button class="copy-wallet" data-copy="UQA1eTtiVEjyzbs3R6RaC2aV9h0wmJwPIO6p-wqrUgpLElaw">COPY WALLET ADDRESS <b>⧉</b></button></article>
-  <article class="wallet-card"><div class="wallet-top"><span>NETWORK 02</span><b>BEP20</b></div><div class="network-symbol bnb-symbol">B</div><h3>USDT · BNB SMART CHAIN</h3><p>Send USDT using BEP20 (BSC) network only.</p><code>0xde11842e97244697662ca79f7d1ebabd717549d9</code><button class="copy-wallet" data-copy="0xde11842e97244697662ca79f7d1ebabd717549d9">COPY WALLET ADDRESS <b>⧉</b></button></article>
- </div>
- <div class="transfer-panel">
-  <div class="transfer-intro"><span class="card-index">TRANSFER / SUBMIT</span><h3>REGISTER A DEPOSIT</h3><p>After sending, enter the exact amount and transaction ID. A pending request is not a confirmed deposit.</p><div class="secure-note"><i>✓</i> MANUAL VERIFICATION ENABLED</div></div>
-  <form id="deposit-form"><label for="deposit-network">SELECT NETWORK</label><select id="deposit-network" required><option value="TON">TON</option><option value="USDT_BEP20">USDT BEP20</option></select><label for="deposit-amount">AMOUNT (USD)</label><input id="deposit-amount" type="number" min="0.01" step="0.01" placeholder="0.00" required><label for="deposit-txid">TRANSACTION ID / TXID</label><input id="deposit-txid" type="text" minlength="8" maxlength="180" placeholder="Paste transaction ID" required><button class="button button-primary submit-button" type="submit" id="deposit-submit-btn">SUBMIT FOR REVIEW <b>↗</b></button><p id="deposit-status" class="form-status" aria-live="polite"></p></form>
-  <div id="deposit-history" class="deposit-history"></div>
- </div>
- <div id="admin-deposits" class="admin-panel" hidden><div class="eyebrow">ADMIN / DEPOSITS</div><h3>PENDING DEPOSITS</h3><div id="admin-deposit-list">Loading…</div></div>
- <div id="admin-treasury" class="admin-panel" hidden><div class="eyebrow">ADMIN / PAYOUT CONTROL</div><h3>WITHDRAWAL QUEUE</h3><p id="treasury-summary"></p><div id="admin-withdrawal-list">Loading…</div></div>
- <p class="risk-note"><b>SECURITY NOTICE</b> Always verify the network before sending. A transfer sent on the wrong network may be permanently lost. Deposits are credited only after manual approval.</p>
-</section>
-
-<section class="account section" id="account"><div class="account-panel"><div><div class="eyebrow">04 / PLAYER CONSOLE</div><h2>YOUR <em>NEXUS.</em></h2><p>Your Telegram profile, available balance and transaction history are linked to your account and saved in the database.</p></div><div class="account-actions"><button data-action="account">MY ACCOUNT</button><button data-action="collection">MY ACTIVITY</button><button data-action="help">HOW IT WORKS</button><button data-referral>INVITE & EARN $0.03</button><button class="withdraw-button" data-withdraw>REQUEST WITHDRAWAL ↗</button></div></div></section>
-</main>
-<footer><span>© NEXUS RISE</span><span>BUILD BEYOND LIMITS</span><span>FRONTIER NETWORK / 2026</span></footer>
-<div class="modal-backdrop" id="modal" aria-hidden="true"><div class="modal"><button class="modal-close" id="close-modal">×</button><p class="eyebrow">NEXUS / SYSTEM MESSAGE</p><h2 id="modal-title">WELCOME BACK</h2><p id="modal-copy">Your system is ready.</p><button class="button button-primary" id="modal-ok">CONTINUE <b>↗</b></button></div></div>
+<section class="deposit-section section" id="deposit-area"><div class="section-title"><div><div class="eyebrow" data-ar="02 / التمويل" data-en="02 / FUNDING">02 / التمويل</div><h2 data-ar="الإيداع <em>والمكافآت</em>" data-en="DEPOSIT <em>& REWARDS</em>">الإيداع <em>والمكافآت</em></h2></div><p data-ar="اختر الشبكة الصحيحة، أرسل المبلغ، ثم سجّل رقم المعاملة. لا يتم إضافة الرصيد قبل التحقق." data-en="Choose the correct network, send the funds, then submit the transaction ID. Balance is credited only after verification.">اختر الشبكة الصحيحة، أرسل المبلغ، ثم سجّل رقم المعاملة. لا يتم إضافة الرصيد قبل التحقق.</p></div>
+<div class="wallet-grid"><article class="wallet-card"><div class="wallet-head"><span class="coin ton">T</span><div><b>TON</b><small>THE OPEN NETWORK</small></div></div><code>UQA1eTtiVEjyzbs3R6RaC2aV9h0wmJwPIO6p-wqrUgpLElaw</code><button class="copy-wallet" data-copy="UQA1eTtiVEjyzbs3R6RaC2aV9h0wmJwPIO6p-wqrUgpLElaw" data-ar="نسخ عنوان المحفظة" data-en="COPY WALLET ADDRESS">نسخ عنوان المحفظة</button></article><article class="wallet-card"><div class="wallet-head"><span class="coin usdt">₮</span><div><b>USDT BEP20</b><small>BNB SMART CHAIN</small></div></div><code>0xde11842e97244697662ca79f7d1ebabd717549d9</code><button class="copy-wallet" data-copy="0xde11842e97244697662ca79f7d1ebabd717549d9" data-ar="نسخ عنوان المحفظة" data-en="COPY WALLET ADDRESS">نسخ عنوان المحفظة</button></article></div>
+<div class="deposit-layout"><form id="deposit-form" class="form-card"><h3 data-ar="تسجيل إيداع" data-en="SUBMIT A DEPOSIT">تسجيل إيداع</h3><label for="deposit-network" data-ar="شبكة التحويل" data-en="TRANSFER NETWORK">شبكة التحويل</label><select id="deposit-network" required><option value="TON">TON</option><option value="USDT_BEP20">USDT BEP20</option></select><label for="deposit-amount" data-ar="المبلغ بالدولار" data-en="AMOUNT (USD)">المبلغ بالدولار</label><input id="deposit-amount" type="number" min="0.01" step="0.01" placeholder="0.00" required><label for="deposit-txid" data-ar="رقم المعاملة TXID" data-en="TRANSACTION ID (TXID)">رقم المعاملة TXID</label><input id="deposit-txid" type="text" minlength="8" maxlength="180" placeholder="TXID" required><button class="btn primary submit-button" id="deposit-submit-btn" type="submit" data-ar="إرسال للمراجعة" data-en="SUBMIT FOR REVIEW">إرسال للمراجعة</button><p id="deposit-status" class="form-status" aria-live="polite"></p></form>
+<div class="reward-card"><div class="reward-icon">✦</div><span class="eyebrow" data-ar="مكافآت الإيداع" data-en="DEPOSIT REWARDS">مكافآت الإيداع</span><h3 data-ar="مفاجآت عند الإيداع" data-en="A SURPRISE WITH YOUR DEPOSIT">مفاجآت عند الإيداع</h3><p data-ar="ستظهر المكافآت الفعلية وشروط استحقاقها هنا قبل تأكيد الإيداع. لا توجد جائزة مضمونة ما لم تظهر في حسابك بعد اعتماد العملية." data-en="Eligible rewards and their terms will be shown here before confirmation. No reward is guaranteed unless it appears in your account after approval.">ستظهر المكافآت الفعلية وشروط استحقاقها هنا قبل تأكيد الإيداع. لا توجد جائزة مضمونة ما لم تظهر في حسابك بعد اعتماد العملية.</p><div class="reward-status" data-ar="المكافآت تخضع للتفعيل والإعلان الرسمي" data-en="Rewards are subject to activation and official terms">المكافآت تخضع للتفعيل والإعلان الرسمي</div></div></div>
+<div id="deposit-history" class="history-panel"></div><div id="admin-deposits" class="admin-panel" hidden><h3 data-ar="طلبات الإيداع المعلقة" data-en="PENDING DEPOSITS">طلبات الإيداع المعلقة</h3><div id="admin-deposit-list">Loading…</div></div><div id="admin-treasury" class="admin-panel" hidden><h3 data-ar="طلبات السحب" data-en="WITHDRAWAL REQUESTS">طلبات السحب</h3><p id="treasury-summary"></p><div id="admin-withdrawal-list"></div></div>
+<p class="notice" data-ar="تنبيه: تحقق من الشبكة والعنوان قبل التحويل. الإيداعات والسحوبات تخضع للمراجعة اليدوية. لا ترسل أموالاً لا تستطيع تحمل خسارتها." data-en="Notice: verify the network and address before sending. Deposits and withdrawals are manually reviewed. Never send funds you cannot afford to lose.">تنبيه: تحقق من الشبكة والعنوان قبل التحويل. الإيداعات والسحوبات تخضع للمراجعة اليدوية. لا ترسل أموالاً لا تستطيع تحمل خسارتها.</p></section>
+<section class="withdraw-section section" id="account"><div class="withdraw-card"><div><div class="eyebrow" data-ar="03 / إدارة الأموال" data-en="03 / MANAGE FUNDS">03 / إدارة الأموال</div><h2 data-ar="السحب <em>والحساب</em>" data-en="WITHDRAW <em>& ACCOUNT</em>">السحب <em>والحساب</em></h2><p data-ar="قدّم طلب السحب إلى محفظتك. تتم مراجعة الطلب يدوياً وتظهر حالته في سجل العمليات." data-en="Request a payout to your wallet. Requests are manually reviewed and their status appears in your activity history.">قدّم طلب السحب إلى محفظتك. تتم مراجعة الطلب يدوياً وتظهر حالته في سجل العمليات.</p></div><div class="withdraw-actions"><button class="btn primary" data-withdraw data-ar="طلب سحب" data-en="REQUEST WITHDRAWAL">طلب سحب</button><button class="btn secondary" data-action="account" data-ar="عرض حسابي" data-en="VIEW MY ACCOUNT">عرض حسابي</button><button class="btn secondary" data-referral data-ar="دعوة صديق" data-en="INVITE A FRIEND">دعوة صديق</button></div></div></section>
+</main><footer><span>NOVA CAPITAL</span><span data-ar="إدارة واضحة • عمليات قابلة للتتبع" data-en="CLEAR MANAGEMENT • TRACKABLE ACTIVITY">إدارة واضحة • عمليات قابلة للتتبع</span><span>2026</span></footer>
+<div class="modal-backdrop" id="modal" aria-hidden="true"><div class="modal"><button class="modal-close" id="close-modal">×</button><p class="eyebrow">NOVA CAPITAL</p><h2 id="modal-title">حسابك</h2><p id="modal-copy">...</p><button class="btn primary" id="modal-ok" data-ar="حسناً" data-en="CONTINUE">حسناً</button></div></div>
 </body></html>
