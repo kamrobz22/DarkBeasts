@@ -19,190 +19,49 @@ document.getElementById("close-modal").addEventListener("click", close);
 document.getElementById("modal-ok").addEventListener("click", close);
 modal.addEventListener("click", event => { if (event.target === modal) close(); });
 
-const creatures = [
-  {name:"FANG", file:"werewolf.glb", title:"THE MOON HUNTER", description:"A savage werewolf with amber eyes, long claws and a relentless hunting instinct.", animation:"Roar"},
-  {name:"RAZOR", file:"blind-stalker.glb", title:"THE CAVE STALKER", description:"A blind predator that hunts by sound, with a jaw full of needle-sharp teeth.", animation:"Attack"},
-  {name:"GORAK", file:"stone-golem.glb", title:"THE IRON COLOSSUS", description:"An ancient stone giant held together by a glowing core.", animation:"Roar"},
-  {name:"VENOM", file:"deep-lurker.glb", title:"THE ABYSSAL HORROR", description:"A deep-sea creature with glass teeth, fins and a glowing lure.", animation:"Attack"},
-  {name:"SHADOW", file:"bog-monster.glb", title:"THE SWAMP FIEND", description:"A moss-covered horror that emerges silently from the black marsh.", animation:"Roar"},
-  {name:"TITAN", file:"yeti.glb", title:"THE FROST GIANT", description:"A towering mountain beast with heavy tusks and a brutal roar.", animation:"Roar"}
-];
-const base = "/models/";
-const loader = new GLTFLoader();
-const viewers = new Map();
-
-function createViewer(host, creature) {
-  if (host.dataset.loaded === "yes" || host.dataset.loading === "yes") return;
-  host.dataset.loading = "yes";
-  const label = host.querySelector(".model-loading");
+// New 3D Nexus energy core — procedural Three.js scene.
+const coreHost = document.getElementById("nexus-canvas");
+if (coreHost) {
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x080d09);
-  scene.fog = new THREE.Fog(0x080d09, 9, 22);
-
-  const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 80);
-  camera.position.set(0, 1.25, 5.8);
-  camera.lookAt(0, 1.15, 0);
-  const renderer = new THREE.WebGLRenderer({antialias:true, alpha:false, powerPreference:"low-power"});
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
+  camera.position.set(0, 0.35, 7.4);
+  const renderer = new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:"high-performance"});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(coreHost.clientWidth || 1, coreHost.clientHeight || 1);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.25;
-  host.appendChild(renderer.domElement);
-
-  scene.add(new THREE.HemisphereLight(0xd9e8dc, 0x171b15, 2.2));
-  const key = new THREE.DirectionalLight(0xf0f3e9, 3.4);
-  key.position.set(3, 6, 5); scene.add(key);
-  const rim = new THREE.PointLight(0xb52b36, 26, 11);
-  rim.position.set(-3, 2.5, -1); scene.add(rim);
-  const green = new THREE.PointLight(0x579b62, 18, 10);
-  green.position.set(3, 1.5, -3); scene.add(green);
-  const ground = new THREE.Mesh(
-    new THREE.CircleGeometry(2.4, 64),
-    new THREE.MeshStandardMaterial({color:0x101811, roughness:.96})
-  );
-  ground.rotation.x = -Math.PI/2;
-  ground.position.y = -.025;
-  scene.add(ground);
-
-  let mixer = null, model = null, idleAction = null, actionNow = null, last = 0;
-  let targetRotation = 0, dragging = false, pointerX = 0;
-
-  const resize = () => {
-    const w = Math.max(host.clientWidth, 1), h = Math.max(host.clientHeight, 1);
-    renderer.setSize(w, h, false);
-    camera.aspect = w / h;
-    camera.updateProjectionMatrix();
-  };
-  const resizeObserver = new ResizeObserver(resize);
-  resizeObserver.observe(host);
-  resize();
-
-  host.addEventListener("pointerdown", event => {
-    dragging = true; pointerX = event.clientX;
-    host.setPointerCapture?.(event.pointerId);
-  });
-  host.addEventListener("pointermove", event => {
-    if (!dragging || !model) return;
-    targetRotation += (event.clientX - pointerX) * .012;
-    pointerX = event.clientX;
-  });
-  const stopDrag = () => { dragging = false; };
-  host.addEventListener("pointerup", stopDrag);
-  host.addEventListener("pointercancel", stopDrag);
-
-  loader.load(base + creature.file, gltf => {
-    model = gltf.scene;
-    model.updateMatrixWorld(true);
-    const bounds = new THREE.Box3().setFromObject(model);
-    const size = bounds.getSize(new THREE.Vector3());
-    const center = bounds.getCenter(new THREE.Vector3());
-    const scale = 2.7 / Math.max(size.y, 0.01);
-    model.scale.setScalar(scale);
-    model.position.set(-center.x * scale, -bounds.min.y * scale, -center.z * scale);
-    scene.add(model);
-
-    if (gltf.animations?.length) {
-      mixer = new THREE.AnimationMixer(model);
-      const idle = THREE.AnimationClip.findByName(gltf.animations, "Idle") || gltf.animations[0];
-      idleAction = mixer.clipAction(idle);
-      idleAction.play();
-      actionNow = idleAction;
-    }
-    if (label) label.remove();
-    host.dataset.loaded = "yes";
-    host.dataset.loading = "no";
-    viewers.set(creature.name, {mixer, model, animations:gltf.animations || [], idleAction, play:(name)=>{
-      if (!mixer) return;
-      const clip = THREE.AnimationClip.findByName(gltf.animations, name);
-      if (!clip) return;
-      const next = mixer.clipAction(clip).reset();
-      next.setLoop(THREE.LoopOnce, 1);
-      next.clampWhenFinished = true;
-      actionNow?.crossFadeTo(next, .2, false);
-      next.play();
-      actionNow = next;
-      mixer.addEventListener("finished", () => {
-        if (actionNow !== idleAction) {
-          idleAction?.reset().play();
-          actionNow = idleAction;
-        }
-      }, {once:true});
-    }});
-  }, undefined, error => {
-    console.error("DARK BEASTS model load failed:", creature.name, error);
-    host.dataset.loading = "no";
-    if (label) label.textContent = "MODEL FAILED — " + (error?.message || "LOAD ERROR").slice(0, 90).toUpperCase();
-    host.addEventListener("click", () => {
-      if (host.dataset.loaded !== "yes") createViewer(host, creature);
-    }, {once:true});
-  });
-
-  const tick = time => {
-    if (!host.isConnected) {
-      renderer.dispose();
-      resizeObserver.disconnect();
-      return;
-    }
-    const dt = Math.min((time - last) / 1000 || 0, .05);
-    last = time;
-    mixer?.update(dt);
-    if (model) {
-      if (!dragging) targetRotation += .00018 * dt * 1000;
-      model.rotation.y += (targetRotation - model.rotation.y) * .08;
-    }
-    renderer.render(scene, camera);
-    requestAnimationFrame(tick);
-  };
-  requestAnimationFrame(tick);
+  renderer.toneMappingExposure = 1.45;
+  coreHost.appendChild(renderer.domElement);
+  scene.add(new THREE.AmbientLight(0x9dbbff, 1.7));
+  const cyanLight = new THREE.PointLight(0x00eaff, 90, 15); cyanLight.position.set(2,2,3); scene.add(cyanLight);
+  const pinkLight = new THREE.PointLight(0xff2caa, 75, 14); pinkLight.position.set(-3,-1,-2); scene.add(pinkLight);
+  const blueLight = new THREE.PointLight(0x465bff, 70, 14); blueLight.position.set(0,3,-3); scene.add(blueLight);
+  const core = new THREE.Group(); scene.add(core);
+  const orb = new THREE.Mesh(new THREE.IcosahedronGeometry(1.05,5),new THREE.MeshPhysicalMaterial({color:0x426bff,metalness:.45,roughness:.16,emissive:0x123fff,emissiveIntensity:1.2,clearcoat:1,clearcoatRoughness:.08}));
+  core.add(orb);
+  const inner = new THREE.Mesh(new THREE.SphereGeometry(.58,48,48),new THREE.MeshBasicMaterial({color:0x00eaff}));
+  core.add(inner);
+  const ringMat = new THREE.MeshStandardMaterial({color:0x00eaff,metalness:.85,roughness:.18,emissive:0x00bfff,emissiveIntensity:1.4});
+  for(let i=0;i<3;i++){
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(1.48+i*.12,.025,12,140),ringMat);
+    ring.rotation.x=Math.PI/2+(i*.62);ring.rotation.y=i*.82;core.add(ring);
+  }
+  const pinkRing=new THREE.Mesh(new THREE.TorusGeometry(1.9,.012,8,150),new THREE.MeshBasicMaterial({color:0xff2caa}));
+  pinkRing.rotation.set(.9,.2,.4);core.add(pinkRing);
+  const particleGeo=new THREE.BufferGeometry();
+  const particleCount=900, positions=new Float32Array(particleCount*3);
+  for(let i=0;i<particleCount;i++){const radius=2.2+Math.random()*2.2;const angle=Math.random()*Math.PI*2;positions[i*3]=Math.cos(angle)*radius;positions[i*3+1]=(Math.random()-.5)*4;positions[i*3+2]=Math.sin(angle)*radius;}
+  particleGeo.setAttribute("position",new THREE.BufferAttribute(positions,3));
+  const particles=new THREE.Points(particleGeo,new THREE.PointsMaterial({color:0x66eaff,size:.018,transparent:true,opacity:.8}));
+  scene.add(particles);
+  let pointerX=0,pointerY=0;
+  coreHost.addEventListener("pointermove",e=>{const r=coreHost.getBoundingClientRect();pointerX=((e.clientX-r.left)/r.width-.5)*.4;pointerY=((e.clientY-r.top)/r.height-.5)*.25;});
+  const resize=new ResizeObserver(()=>{const w=Math.max(coreHost.clientWidth,1),h=Math.max(coreHost.clientHeight,1);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();});
+  resize.observe(coreHost);
+  const clock=new THREE.Clock();
+  function animate(){if(!coreHost.isConnected){renderer.dispose();resize.disconnect();return;}const t=clock.getElapsedTime();core.rotation.y=t*.22+pointerX;core.rotation.x=Math.sin(t*.35)*.12+pointerY;orb.scale.setScalar(1+Math.sin(t*1.8)*.035);inner.scale.setScalar(.9+Math.sin(t*2.4)*.08);particles.rotation.y=-t*.035;cyanLight.intensity=75+Math.sin(t*2)*18;renderer.render(scene,camera);requestAnimationFrame(animate);}
+  animate();
 }
-
-document.querySelectorAll("#beast-grid .beast-model").forEach((host, index) => {
-  const creature = creatures[index];
-  if (!creature) return;
-  const observer = new IntersectionObserver(entries => {
-    if (entries.some(entry => entry.isIntersecting)) {
-      createViewer(host, creature);
-      observer.disconnect();
-    }
-  }, {rootMargin:"220px"});
-  observer.observe(host);
-});
-
-// Two animated guardians watch the throne entrance.
-const throneWarden = document.getElementById("throne-monster-one");
-const throneKing = document.getElementById("throne-monster-two");
-if (throneWarden) {
-  const observer = new IntersectionObserver(entries => {
-    if (entries.some(entry => entry.isIntersecting)) {
-      createViewer(throneWarden, creatures[2]);
-      observer.disconnect();
-    }
-  }, {rootMargin:"220px"});
-  observer.observe(throneWarden);
-}
-if (throneKing) {
-  const observer = new IntersectionObserver(entries => {
-    if (entries.some(entry => entry.isIntersecting)) {
-      createViewer(throneKing, creatures[5]);
-      observer.disconnect();
-    }
-  }, {rootMargin:"220px"});
-  observer.observe(throneKing);
-}
-
-document.querySelectorAll("[data-beast]").forEach(button => {
-  button.addEventListener("click", () => {
-    const creature = creatures.find(item => item.name === button.dataset.beast);
-    if (!creature) return;
-    const viewer = viewers.get(creature.name);
-    if (viewer) {
-      viewer.play(creature.animation);
-      showModal(creature.name, creature.title + ". " + creature.description + " Drag the 3D creature to rotate it.");
-    } else {
-      showModal("CREATURE NOT READY", creature.name + " has not loaded yet. Wait for the model to appear, then inspect it again.");
-    }
-  });
-});
 
 let savedAccount = null;
 let accountSyncMessage = "Checking Telegram session…";
@@ -233,7 +92,7 @@ async function loadSavedAccount() {
     loadAdminTreasury();
 
   } catch (error) {
-    console.warn("DARK BEASTS account sync unavailable:", error.message);
+    console.warn("NEXUS RISE account sync unavailable:", error.message);
     if (accountSyncMessage === "Checking Telegram session…") {
       accountSyncMessage = "Could not reach the account service. Please try again.";
     }
@@ -278,8 +137,8 @@ document.querySelectorAll("[data-action]").forEach(button => {
   button.addEventListener("click", () => {
     const action = button.dataset.action;
     const messages = {
-      collection: ["MY COLLECTION", savedAccount ? (savedAccount.beasts.length ? savedAccount.beasts.map(beast => beast.beast_code + " — LEVEL " + beast.level).join("\n") : "Your collection is connected and saved. No creatures have been added to your account yet.") : "Open DARK BEASTS from the Telegram bot to securely load your saved collection."],
-      help: ["HOW TO PLAY", "1. Explore the six creatures. 2. Drag a creature left or right to rotate its 3D model. 3. Tap INSPECT CREATURE to read its story and trigger its action animation when available."],
+      collection: ["MY ACTIVITY", savedAccount ? ("DEPOSITS: " + (savedAccount.deposits?.length || 0) + "\nWITHDRAWALS: " + (savedAccount.withdrawals?.length || 0) + "\nYour account activity is saved in the Nexus database.") : "Open NEXUS RISE from the Telegram bot to securely load your saved activity."],
+      help: ["HOW NEXUS RISE WORKS", "1. Open the mini app through Telegram. 2. Check your account and balance. 3. Use the displayed wallet address and matching network to deposit. 4. Submit your TXID for manual review. 5. Request a withdrawal from your account. Pending requests are not payments."],
       account: ["MY ACCOUNT", savedAccount ? ("TELEGRAM ID: " + savedAccount.player.telegram_id + "\nBALANCE: $" + Number(savedAccount.player.balance).toFixed(2) + "\nLEGACY LEVEL: " + (savedAccount.progress?.legacy_level || 1) + "\nBLOOD GATE: " + (savedAccount.gateUnlocked ? "UNLOCKED" : "SEALED") + "\n\nYour player profile and deposit history are saved in the cloud.") : accountSyncMessage + " Open the app through Telegram to load your account."]
     };
     const [heading, message] = messages[action] || ["DARK BEASTS", "Explore the creatures and inspect their 3D models."];
@@ -310,7 +169,7 @@ fetch("/api/config").then(r => r.json()).then(config => {
 document.querySelectorAll("[data-referral]").forEach(button => {
   button.addEventListener("click", async () => {
     if (!tg?.initData) {
-      showModal("TELEGRAM REQUIRED", "Open DARK BEASTS from Telegram to create your personal invitation link.");
+      showModal("TELEGRAM REQUIRED", "Open NEXUS RISE from Telegram to create your personal invitation link.");
       return;
     }
     button.disabled = true;
@@ -324,7 +183,7 @@ document.querySelectorAll("[data-referral]").forEach(button => {
       const data = await response.json().catch(() => ({}));
       if (!response.ok || !data.link) throw new Error(data.error || "Referral link unavailable");
       await navigator.clipboard.writeText(data.link);
-      showModal("INVITATION COPIED", "Your personal DARK BEASTS link has been copied. You earn $0.03 when a new person opens the bot through your link. Each Telegram account is counted once.");
+      showModal("INVITATION COPIED", "Your personal NEXUS RISE link has been copied. You earn $0.03 when a new person opens the bot through your link. Each Telegram account is counted once.");
     } catch (error) {
       showModal("INVITATION LINK", error.message + (error.message.includes("clipboard") ? "\\n\\n" : ""));
     } finally {
