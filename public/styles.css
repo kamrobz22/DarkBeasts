@@ -57,3 +57,24 @@
 .package-card{background:linear-gradient(180deg,#17384b,#091923);border-color:#3b7189}
 .package-portrait{height:285px}
 .package-disclaimer{font-size:11px;opacity:.85;background:#10283a;border-color:#3c7188;color:#c4e8f7}
+
+
+/* Full-body beach editorial portraits — six distinct adult models */
+.package-portrait{
+  height:390px!important;
+  min-height:390px;
+  background-size:cover!important;
+  background-repeat:no-repeat!important;
+  background-position:center 38%!important;
+  animation:beachPortraitMotion 9s ease-in-out infinite alternate!important;
+}
+.package-card:nth-child(1) .package-portrait{background-image:url("https://images.unsplash.com/photo-1635206087769-d27ee71ba3a3?auto=format&fit=crop&w=1200&q=90")!important;background-position:center 42%!important}
+.package-card:nth-child(2) .package-portrait{background-image:url("https://images.unsplash.com/photo-1593836788196-9fd68e904906?auto=format&fit=crop&w=1200&q=90")!important;background-position:center 40%!important}
+.package-card:nth-child(3) .package-portrait{background-image:url("https://images.unsplash.com/photo-1691315782627-4d296d27e82f?auto=format&fit=crop&w=1200&q=90")!important;background-position:center 42%!important}
+.package-card:nth-child(4) .package-portrait{background-image:url("https://images.unsplash.com/photo-1603476651977-7f0f26e16694?auto=format&fit=crop&w=1200&q=90")!important;background-position:center 42%!important}
+.package-card:nth-child(5) .package-portrait{background-image:url("https://images.unsplash.com/photo-1590021715678-acf5f9755ec6?auto=format&fit=crop&w=1200&q=90")!important;background-position:center 42%!important}
+.package-card:nth-child(6) .package-portrait{background-image:url("https://images.unsplash.com/photo-1611328899576-cb3f83b4974b?auto=format&fit=crop&w=1200&q=90")!important;background-position:center 42%!important}
+.package-portrait:after{inset:58% 0 0!important;background:linear-gradient(180deg,transparent 0%,rgba(5,18,29,.82) 100%)!important}
+@keyframes beachPortraitMotion{0%{transform:scale(1) translateY(0)}100%{transform:scale(1.035) translateY(-4px)}}
+@media(max-width:560px){.package-portrait{height:420px!important;min-height:420px}}
+@media(prefers-reduced-motion:reduce){.package-portrait{animation:none!important}}
