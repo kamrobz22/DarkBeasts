@@ -41,3 +41,11 @@
 .admin-reward-form button{cursor:pointer}
 @media(max-width:900px){.package-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.package-grid{grid-template-columns:1fr}.package-card{min-height:390px}.package-portrait{height:245px}.admin-reward-form{grid-template-columns:1fr}.admin-reward-form h4,.admin-reward-form button,.admin-reward-form p{grid-column:1}}
+
+/* Individual editorial portraits for each collection tier */
+.package-card:nth-child(1) .package-portrait{background-image:url("https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=1000&q=88");background-position:center 24%}
+.package-card:nth-child(2) .package-portrait{background-image:url("https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=1000&q=88");background-position:center 28%}
+.package-card:nth-child(3) .package-portrait{background-image:url("https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=1000&q=88");background-position:center 24%}
+.package-card:nth-child(4) .package-portrait{background-image:url("https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1000&q=88");background-position:center 35%}
+.package-card:nth-child(5) .package-portrait{background-image:url("https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1000&q=88");background-position:center 28%}
+.package-card:nth-child(6) .package-portrait{background-image:url("https://images.unsplash.com/photo-1524250502761-1ac6f2e30d43?auto=format&fit=crop&w=1000&q=88");background-position:center 25%}
