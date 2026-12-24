@@ -111,6 +111,8 @@ async function loadSavedAccount() {
     renderBeastGate();
     loadAdminDeposits();
     loadAdminTreasury();
+    loadPackages();
+    loadAdminPackages();
 
   } catch (error) {
     console.warn("NOVA CAPITAL account sync unavailable:", error.message);
@@ -390,3 +392,87 @@ async function loadAdminTreasury() {
     });
   } catch(error) { console.warn("Treasury admin unavailable:",error.message); }
 }
+
+
+async function loadPackages() {
+  const grid=document.getElementById("package-grid");
+  if(!grid||!tg?.initData) return;
+  try {
+    const response=await fetch("/api/packages",{headers:telegramHeaders(),cache:"no-store"});
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok) throw new Error(data.error||"Packages unavailable");
+    if(savedAccount?.player) savedAccount.player.balance=Number(data.balance||0);
+    updateAccountSummary();
+    const active=(data.purchases||[]).find(p=>p.status==="active");
+    grid.replaceChildren();
+    data.packages.forEach((item,index)=>{
+      const card=document.createElement("article");card.className="package-card";
+      const portrait=document.createElement("div");portrait.className="package-portrait";portrait.setAttribute("role","img");portrait.setAttribute("aria-label","Fashion model portrait");
+      const body=document.createElement("div");body.className="package-content";
+      const tier=document.createElement("span");tier.className="package-tier";tier.textContent=item.tier;
+      const name=document.createElement("h3");name.textContent=item.name;
+      const price=document.createElement("div");price.className="package-price";price.textContent="$"+Number(item.price).toFixed(2);
+      const daily=document.createElement("p");daily.className="package-daily";daily.textContent=currentLang==="ar"?"المكافأة اليومية تُحدد يدوياً حسب نتيجة التداول الفعلية، وقد لا تتوفر كل يوم.":"Daily reward is set manually from actual trading results and may not be available every day.";
+      const button=document.createElement("button");button.className="package-buy";button.type="button";
+      button.textContent=active?(active.package_code===item.code?(currentLang==="ar"?"باقتك الحالية":"YOUR ACTIVE PACKAGE"):(currentLang==="ar"?"لديك باقة نشطة":"ACTIVE PACKAGE EXISTS")):(currentLang==="ar"?"شراء الباقة":"BUY PACKAGE");
+      button.disabled=Boolean(active);
+      button.addEventListener("click",async()=>{
+        if(!confirm((currentLang==="ar"?"شراء باقة ":"Purchase package ")+item.name+" · $"+Number(item.price).toFixed(2)+"?")) return;
+        button.disabled=true;button.textContent=currentLang==="ar"?"جارٍ الشراء...":"PURCHASING...";
+        try{
+          const r=await fetch("/api/packages/buy",{method:"POST",headers:telegramHeaders(),body:JSON.stringify({package_code:item.code})});
+          const result=await r.json().catch(()=>({}));
+          if(!r.ok) throw new Error(result.error||"Purchase failed");
+          showModal(currentLang==="ar"?"تم شراء الباقة":"PACKAGE PURCHASED",currentLang==="ar"?"تم خصم السعر من رصيدك وحفظ الباقة في حسابك. تُسجل المكافآت فقط بعد اعتمادها يدوياً.":"The package was purchased from your balance and saved. Rewards are credited only after manual approval.");
+          await loadSavedAccount();await loadPackages();await loadAdminPackages();
+        }catch(error){showModal(currentLang==="ar"?"تعذر شراء الباقة":"PURCHASE FAILED",error.message);button.disabled=false;button.textContent=currentLang==="ar"?"شراء الباقة":"BUY PACKAGE";}
+      });
+      body.append(tier,name,price,daily,button);card.append(portrait,body);grid.appendChild(card);
+    });
+    const own=document.getElementById("my-package-panel");own.replaceChildren();
+    const ownHead=document.createElement("h3");ownHead.textContent=currentLang==="ar"?"باقتك وسجل الشراء":"YOUR PACKAGE";own.appendChild(ownHead);
+    if(!(data.purchases||[]).length){const p=document.createElement("p");p.textContent=currentLang==="ar"?"لم تشترِ أي باقة بعد.":"No package purchased yet.";own.appendChild(p);}
+    (data.purchases||[]).forEach(p=>{const row=document.createElement("div");row.className="package-history-row";row.textContent=p.package_name+" · $"+Number(p.price_usd).toFixed(2)+" · "+p.status.toUpperCase();own.appendChild(row);});
+    const rewards=document.getElementById("my-reward-history");rewards.replaceChildren();
+    const rh=document.createElement("h3");rh.textContent=currentLang==="ar"?"المكافآت المعتمدة":"APPROVED REWARDS";rewards.appendChild(rh);
+    if(!(data.rewards||[]).length){const p=document.createElement("p");p.textContent=currentLang==="ar"?"لا توجد مكافآت معتمدة حتى الآن.":"No approved rewards yet.";rewards.appendChild(p);}
+    (data.rewards||[]).forEach(item=>{const row=document.createElement("div");row.className="package-history-row";row.textContent=new Date(item.created_at).toLocaleDateString()+" · +$"+Number(item.amount_usd).toFixed(2);rewards.appendChild(row);});
+  }catch(error){console.warn("NOVA packages unavailable:",error.message);grid.textContent=currentLang==="ar"?"تعذر تحميل الباقات. أعد فتح التطبيق.":"Could not load packages. Reopen the app.";}
+}
+
+async function loadAdminPackages(){
+  const panel=document.getElementById("admin-packages"),list=document.getElementById("admin-package-list");
+  if(!panel||!tg?.initData)return;
+  try{
+    const response=await fetch("/api/admin/packages",{headers:telegramHeaders(),cache:"no-store"});
+    if(response.status===401||response.status===403)return;
+    const data=await response.json();if(!response.ok)throw new Error(data.error||"Admin package list unavailable");
+    panel.hidden=false;list.replaceChildren();
+    if(!data.purchases?.length){list.textContent="No active packages.";return;}
+    data.purchases.forEach(item=>{
+      const row=document.createElement("div");row.className="admin-deposit-row";
+      const who=item.players?.username?"@"+item.players.username:(item.players?.display_name||item.players?.telegram_id||item.player_id);
+      const p=document.createElement("p");p.textContent=who+" · "+item.package_name+" · $"+Number(item.price_usd).toFixed(2)+" · ID "+item.id;
+      const use=document.createElement("button");use.type="button";use.textContent="USE FOR REWARD";
+      use.addEventListener("click",()=>{document.getElementById("reward-telegram-id").value=item.players?.telegram_id||"";document.getElementById("reward-package-id").value=item.id;});
+      row.append(p,use);list.appendChild(row);
+    });
+  }catch(error){console.warn("Admin packages unavailable:",error.message);}
+}
+document.getElementById("admin-reward-form")?.addEventListener("submit",async event=>{
+  event.preventDefault();
+  const status=document.getElementById("admin-reward-status"),button=event.currentTarget.querySelector("button[type=submit]");
+  button.disabled=true;status.textContent="Submitting manual credit…";
+  try{
+    const response=await fetch("/api/admin/rewards",{method:"POST",headers:telegramHeaders(),body:JSON.stringify({
+      telegram_id:document.getElementById("reward-telegram-id").value.trim(),
+      amount_usd:Number(document.getElementById("reward-amount").value),
+      package_purchase_id:document.getElementById("reward-package-id").value.trim()||null,
+      note:document.getElementById("reward-note").value.trim()
+    })});
+    const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"Reward credit failed");
+    status.textContent="Reward credited: +$"+Number(data.result?.amount_usd||0).toFixed(2)+" · new balance $"+Number(data.result?.new_balance||0).toFixed(2);
+    event.currentTarget.reset();await loadAdminPackages();
+  }catch(error){status.textContent=error.message;}
+  finally{button.disabled=false;}
+});
