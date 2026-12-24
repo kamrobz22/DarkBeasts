@@ -209,6 +209,73 @@ app.get("/api/referral", requirePlayer, async (req, res) => {
 });
 
 
+
+const novaPackages = [
+  { code:"starter", name:"Starter", price:2, tier:"ENTRY", daily:"تُراجع المكافأة يومياً حسب نتيجة التداول الفعلية" },
+  { code:"beauty", name:"Beauty", price:5, tier:"GROWTH", daily:"تُراجع المكافأة يومياً حسب نتيجة التداول الفعلية" },
+  { code:"premium", name:"Premium", price:10, tier:"PREMIUM", daily:"تُراجع المكافأة يومياً حسب نتيجة التداول الفعلية" },
+  { code:"deluxe", name:"Deluxe", price:20, tier:"ELITE", daily:"تُراجع المكافأة يومياً حسب نتيجة التداول الفعلية" },
+  { code:"elite", name:"Elite", price:35, tier:"SIGNATURE", daily:"تُراجع المكافأة يومياً حسب نتيجة التداول الفعلية" },
+  { code:"vip", name:"VIP", price:50, tier:"VIP", daily:"تُراجع المكافأة يومياً حسب نتيجة التداول الفعلية" }
+];
+
+app.get("/api/packages", requirePlayer, async (req,res) => {
+  try {
+    const players = await supabaseRequest("players","?telegram_id=eq."+encodeURIComponent(req.telegramUser.id)+"&select=id,balance");
+    if (!players[0]) return res.status(404).json({error:"Player profile not found"});
+    const playerId = players[0].id;
+    const [purchases,rewards] = await Promise.all([
+      supabaseRequest("nova_player_packages","?player_id=eq."+encodeURIComponent(playerId)+"&select=id,package_code,package_name,price_usd,status,purchased_at&order=purchased_at.desc"),
+      supabaseRequest("nova_manual_rewards","?player_id=eq."+encodeURIComponent(playerId)+"&select=id,amount_usd,reward_date,admin_note,created_at&order=created_at.desc&limit=20")
+    ]);
+    res.json({packages:novaPackages, purchases, rewards, balance:players[0].balance});
+  } catch(error) { console.error("NOVA packages load failed:",error.message); res.status(503).json({error:"Could not load packages"}); }
+});
+
+app.post("/api/packages/buy", requirePlayer, async (req,res) => {
+  try {
+    const code=String(req.body?.package_code||"");
+    const item=novaPackages.find(p=>p.code===code);
+    if(!item) return res.status(400).json({error:"Invalid package"});
+    const result=await supabaseRequest("rpc/nova_buy_package","",{method:"POST",body:{
+      p_telegram_id:req.telegramUser.id,p_package_code:item.code,p_package_name:item.name,p_price_usd:item.price
+    }});
+    res.status(201).json({ok:true,purchase:result});
+  } catch(error) {
+    const msg=error.message||"";
+    const known=["Insufficient balance","An active package already exists","Player not found"];
+    const reason=known.find(v=>msg.includes(v));
+    res.status(reason?400:503).json({error:reason||"Could not purchase package"});
+  }
+});
+
+app.get("/api/admin/packages", requirePlayer, requireAdmin, async (_req,res) => {
+  try {
+    const rows=await supabaseRequest("nova_player_packages","?status=eq.active&select=id,player_id,package_code,package_name,price_usd,purchased_at,players(telegram_id,username,display_name)&order=purchased_at.asc");
+    res.json({purchases:rows});
+  } catch(error) { console.error("Admin packages load failed:",error.message); res.status(503).json({error:"Could not load package accounts"}); }
+});
+
+app.post("/api/admin/rewards", requirePlayer, requireAdmin, async (req,res) => {
+  try {
+    const telegramId=String(req.body?.telegram_id||"");
+    const amount=Number(req.body?.amount_usd);
+    const purchaseId=req.body?.package_purchase_id?String(req.body.package_purchase_id):null;
+    const note=String(req.body?.note||"Trading profit manually approved").slice(0,500);
+    if(!/^\\d{1,20}$/.test(telegramId)||!Number.isFinite(amount)||amount<=0||amount>100000) return res.status(400).json({error:"Enter a valid Telegram ID and reward amount"});
+    if(purchaseId&&!/^[0-9a-f-]{36}$/i.test(purchaseId)) return res.status(400).json({error:"Invalid package reference"});
+    const result=await supabaseRequest("rpc/nova_credit_manual_reward","",{method:"POST",body:{
+      p_telegram_id:telegramId,p_amount_usd:amount,p_package_purchase_id:purchaseId,p_admin_note:note
+    }});
+    res.json({ok:true,result});
+  } catch(error) {
+    const msg=error.message||"";
+    const known=["Invalid reward amount","Player not found","Active package not found"];
+    const reason=known.find(v=>msg.includes(v));
+    res.status(reason?400:503).json({error:reason||"Could not credit reward"});
+  }
+});
+
 app.post("/api/deposits", requirePlayer, async (req, res) => {
   try {
     const network = String(req.body?.network || "");
