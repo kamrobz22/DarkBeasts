@@ -45,10 +45,10 @@ app.get("/models/:file", async (req, res) => {
   }
 });
 
-app.get("/healthz", (_req, res) => res.json({ ok: true, app: "DARK BEASTS" }));
+app.get("/healthz", (_req, res) => res.json({ ok: true, app: "NEXUS RISE" }));
 app.get("/api/config", (_req, res) => res.json({
-  appName: "DARK BEASTS",
-  botUsername: process.env.BOT_USERNAME || "DarkBeastsWorldBot",
+  appName: "NEXUS RISE",
+  botUsername: process.env.BOT_USERNAME || "NexusRiseWorldBot",
   paymentsEnabled: true,
   persistenceEnabled: Boolean(supabaseUrl && supabaseKey)
 }));
