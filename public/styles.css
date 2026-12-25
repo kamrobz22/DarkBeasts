@@ -91,3 +91,24 @@
 .daily-card button:disabled{opacity:.55;cursor:default}
 .daily-note{margin-top:10px}
 @media(max-width:650px){.daily-card{grid-template-columns:1fr}.daily-days{gap:4px}.daily-days span{font-size:9px;padding:10px 1px}}
+
+
+/* Product-only lingerie collection artwork */
+.package-portrait{
+  height:300px!important;min-height:300px!important;
+  background-size:contain!important;background-position:center!important;
+  background-repeat:no-repeat!important;
+  background-color:#091b2a!important;
+  animation:productFloat 5.5s ease-in-out infinite alternate!important;
+}
+.package-portrait:after{display:none!important}
+.package-card:nth-child(1) .package-portrait{background-image:url("/assets/red-velvet.svg")!important}
+.package-card:nth-child(2) .package-portrait{background-image:url("/assets/black-lace.svg")!important}
+.package-card:nth-child(3) .package-portrait{background-image:url("/assets/royal-blue.svg")!important}
+.package-card:nth-child(4) .package-portrait{background-image:url("/assets/purple-noir.svg")!important}
+.package-card:nth-child(5) .package-portrait{background-image:url("/assets/ivory-pearl.svg")!important}
+.package-card:nth-child(6) .package-portrait{background-image:url("/assets/fuchsia-satin.svg")!important}
+@keyframes productFloat{0%{transform:translateY(0) scale(1)}100%{transform:translateY(-5px) scale(1.018)}}
+.daily-card{border:1px solid #16cfff55!important;background:linear-gradient(145deg,#102c40,#091a28)!important;box-shadow:0 18px 55px #0005}
+.daily-days span.done{background:#00e6a822!important;border-color:#00e6a8!important;color:#00e6a8!important}
+@media(max-width:560px){.package-portrait{height:280px!important;min-height:280px!important}}
