@@ -433,7 +433,7 @@ async function loadPackages() {
     grid.replaceChildren();
     data.packages.forEach((item,index)=>{
       const card=document.createElement("article");card.className="package-card";
-      const portrait=document.createElement("div");portrait.className="package-portrait";portrait.setAttribute("role","img");portrait.setAttribute("aria-label",["European woman at a tropical beach","Scandinavian woman in a luxury hotel suite","Mediterranean woman aboard a yacht","French woman in a VIP lounge","British woman at a modern resort","Eastern European woman in a penthouse"][index%6]);
+      const portrait=document.createElement("div");portrait.className="package-portrait";portrait.setAttribute("role","img");portrait.setAttribute("aria-label",["Red velvet lingerie product set","Black lace lingerie product set","Royal blue lingerie product set","Purple lingerie product set","Ivory pearl lingerie product set","Fuchsia satin lingerie product set"][index%6]);
       const body=document.createElement("div");body.className="package-content";
       const tier=document.createElement("span");tier.className="package-tier";tier.textContent=item.tier;
       const name=document.createElement("h3");name.textContent=item.name;
