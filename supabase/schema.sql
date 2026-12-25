@@ -154,3 +154,109 @@ $$;
 revoke all on function public.process_referral(bigint) from public, anon, authenticated;
 grant execute on function public.process_referral(bigint) to service_role;
 grant all privileges on public.referrals to service_role;
+
+
+-- Daily in-game rewards (separate from the USD wallet).
+create table if not exists public.daily_checkins (
+  id uuid primary key default gen_random_uuid(),
+  player_id uuid not null references public.players(id) on delete cascade,
+  checkin_date date not null,
+  streak_day integer not null check (streak_day between 1 and 7),
+  reward_points integer not null check (reward_points > 0),
+  created_at timestamptz not null default now(),
+  unique (player_id, checkin_date)
+);
+
+create index if not exists daily_checkins_player_date_idx
+  on public.daily_checkins(player_id, checkin_date desc);
+
+alter table public.daily_checkins enable row level security;
+
+-- Server-only claim operation. One claim per Algiers calendar day.
+create or replace function public.claim_daily_checkin(
+  p_telegram_id bigint,
+  p_timezone text default 'Africa/Algiers'
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  v_player_id uuid;
+  v_today date;
+  v_previous_day integer;
+  v_streak integer;
+  v_reward integer;
+  v_existing public.daily_checkins%rowtype;
+begin
+  if p_timezone is distinct from 'Africa/Algiers' then
+    raise exception 'Unsupported timezone';
+  end if;
+
+  select id into v_player_id
+  from public.players
+  where telegram_id = p_telegram_id
+  for update;
+
+  if not found then
+    raise exception 'Player not found';
+  end if;
+
+  v_today := pg_catalog.timezone('Africa/Algiers', pg_catalog.now())::date;
+
+  select * into v_existing
+  from public.daily_checkins
+  where player_id = v_player_id and checkin_date = v_today;
+
+  if found then
+    return pg_catalog.jsonb_build_object(
+      'claimed', false,
+      'streak_day', v_existing.streak_day,
+      'reward_points', v_existing.reward_points
+    );
+  end if;
+
+  select streak_day into v_previous_day
+  from public.daily_checkins
+  where player_id = v_player_id
+    and checkin_date = v_today - 1;
+
+  if found then
+    v_streak := case when v_previous_day >= 7 then 1 else v_previous_day + 1 end;
+  else
+    v_streak := 1;
+  end if;
+
+  v_reward := case v_streak
+    when 1 then 10
+    when 2 then 15
+    when 3 then 20
+    when 4 then 25
+    when 5 then 30
+    when 6 then 35
+    when 7 then 90
+  end;
+
+  insert into public.daily_checkins(player_id, checkin_date, streak_day, reward_points)
+  values (v_player_id, v_today, v_streak, v_reward)
+  on conflict (player_id, checkin_date) do nothing;
+
+  if not found then
+    return pg_catalog.jsonb_build_object(
+      'claimed', false,
+      'streak_day', v_streak,
+      'reward_points', v_reward
+    );
+  end if;
+
+  return pg_catalog.jsonb_build_object(
+    'claimed', true,
+    'streak_day', v_streak,
+    'reward_points', v_reward
+  );
+end;
+$function$;
+
+revoke all on function public.claim_daily_checkin(bigint, text) from public, anon, authenticated;
+grant execute on function public.claim_daily_checkin(bigint, text) to service_role;
