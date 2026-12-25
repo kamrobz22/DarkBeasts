@@ -87,7 +87,8 @@ document.getElementById("daily-claim")?.addEventListener("click",async()=>{
     await loadDailyCheckin();
   }catch(error){button.disabled=false;showModal("DARK BEASTS",error.message);}
 });
-\nlet savedAccount = null;
+
+let savedAccount = null;
 let currentLang = "ar";
 function updateAccountSummary() {
   if (!savedAccount) return;
