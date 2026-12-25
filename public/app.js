@@ -62,7 +62,32 @@ if (coreHost) {
   animate();
 }
 
-let savedAccount = null;
+
+async function loadDailyCheckin(){
+  const button=document.getElementById("daily-claim");
+  if(!button||!tg?.initData)return;
+  try{
+    const response=await fetch("/api/daily-checkin",{headers:telegramHeaders(),cache:"no-store"});
+    const data=await response.json();if(!response.ok)throw new Error(data.error||"Unavailable");
+    document.getElementById("daily-points").textContent=String(data.total_points||0)+" PTS";
+    const latest=data.history?.[0];const streak=latest?.streak_day||0;
+    document.getElementById("daily-streak").textContent=currentLang==="ar"?"سلسلة الدخول: "+streak+"/7":"Login streak: "+streak+"/7";
+    document.getElementById("daily-days").querySelectorAll("span").forEach((el,i)=>el.classList.toggle("done",i<streak));
+    button.disabled=Boolean(data.claimed);button.textContent=data.claimed?(currentLang==="ar"?"تم استلام هدية اليوم":"TODAY'S GIFT CLAIMED"):(currentLang==="ar"?"استلام هدية اليوم":"CLAIM TODAY'S GIFT");
+    document.getElementById("daily-status").textContent=data.claimed?(currentLang==="ar"?"عد غداً لمواصلة السلسلة.":"Come back tomorrow to continue your streak."):(currentLang==="ar"?"هدية اليوم جاهزة للاستلام.":"Today's gift is ready to claim.");
+  }catch(error){document.getElementById("daily-status").textContent=error.message;}
+}
+document.getElementById("daily-claim")?.addEventListener("click",async()=>{
+  const button=document.getElementById("daily-claim");button.disabled=true;
+  try{
+    const response=await fetch("/api/daily-checkin/claim",{method:"POST",headers:telegramHeaders(),body:"{}"});
+    const result=await response.json();if(!response.ok)throw new Error(result.error||"Claim failed");
+    if(result.claimed)showModal(currentLang==="ar"?"تم استلام الهدية":"GIFT CLAIMED",currentLang==="ar"?"حصلت على "+result.reward_points+" نقطة. يومك رقم "+result.streak_day+" من 7.":"You received "+result.reward_points+" points. Day "+result.streak_day+" of 7.");
+    else showModal(currentLang==="ar"?"تم الاستلام مسبقاً":"ALREADY CLAIMED",currentLang==="ar"?"لقد استلمت هدية اليوم بالفعل.":"You have already claimed today's gift.");
+    await loadDailyCheckin();
+  }catch(error){button.disabled=false;showModal("DARK BEASTS",error.message);}
+});
+\nlet savedAccount = null;
 let currentLang = "ar";
 function updateAccountSummary() {
   if (!savedAccount) return;
