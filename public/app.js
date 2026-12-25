@@ -138,6 +138,7 @@ async function loadSavedAccount() {
     loadAdminTreasury();
     loadPackages();
     loadAdminPackages();
+    loadDailyCheckin();
 
   } catch (error) {
     console.warn("DARK BEASTS account sync unavailable:", error.message);
