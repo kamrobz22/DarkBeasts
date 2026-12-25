@@ -215,9 +215,12 @@ app.get("/api/daily-checkin", requirePlayer, async (req,res) => {
   try {
     const rows=await supabaseRequest("players","?telegram_id=eq."+encodeURIComponent(req.telegramUser.id)+"&select=id");
     if(!rows[0]) return res.status(404).json({error:"Player profile not found"});
-    const history=await supabaseRequest("daily_checkins","?player_id=eq."+encodeURIComponent(rows[0].id)+"&select=checkin_date,streak_day,reward_points,created_at&order=checkin_date.desc&limit=7");
+    const [history,allRewards]=await Promise.all([
+      supabaseRequest("daily_checkins","?player_id=eq."+encodeURIComponent(rows[0].id)+"&select=checkin_date,streak_day,reward_points,created_at&order=checkin_date.desc&limit=7"),
+      supabaseRequest("daily_checkins","?player_id=eq."+encodeURIComponent(rows[0].id)+"&select=reward_points")
+    ]);
     const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Algiers",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
-    const total=history.reduce((sum,row)=>sum+Number(row.reward_points||0),0);
+    const total=allRewards.reduce((sum,row)=>sum+Number(row.reward_points||0),0);
     res.json({today,claimed:history.some(row=>row.checkin_date===today),history,total_points:total});
   } catch(error) {
     console.error("Daily check-in status failed:",error.message);
